@@ -3,6 +3,10 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.11.1
+
+- Windows: the daemon no longer flashes a terminal window each time it runs git (every 15 minutes) or checks a tool.
+
 ## 0.11.0
 
 - The viewer is redesigned: a home page (capture, what needs attention, recent notes, the last tidying report,

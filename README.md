@@ -34,7 +34,8 @@ on your machine.
 | Command | What |
 |---------|------|
 | `brain init [dir]` | create a brain (default `~/brain`) |
-| `brain update [--force]` | update the CLI, then the brain's managed files |
+| `brain update [--force]` | update the CLI, then the brain's managed files, and print the changelog |
+| `brain update --check` | whether a newer version is published |
 | `brain sync [--force]` | update the managed files from the installed CLI |
 | `brain search <words>` | notes ranked by path, title, tags, summary, body (`--json`, `--limit n`) |
 | `brain capture <text>` | append to today's inbox, filed later by an agent |
@@ -61,6 +62,13 @@ Skills shipped: `brain-setup` (interview, projects, CLIs), `brain-capture` (file
 split, link, commit). Tidying runs by itself: when a session starts and the inbox holds 10 items or the last
 tidying is a week old, the agent runs `brain-garden` in the background. Your own skills have no `brain-` prefix: `brain update` never
 touches them, nor anything outside the managed files. A managed skill you edit is kept as is (`--force` overwrites).
+
+## Updates
+
+Nothing to remember: when a session starts in the brain, the hook checks (once a day) whether a newer version is
+published, and the agent runs `brain update` in the background, applies what the [changelog](CHANGELOG.md) says and
+commits. On a second machine, a brain pulled from git that is newer than the local CLI is never downgraded: `brain
+sync` refuses until `brain update` brings the CLI up.
 
 ## Contributing
 

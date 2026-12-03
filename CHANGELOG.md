@@ -1,0 +1,18 @@
+# Changelog
+
+What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
+for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
+
+## 0.2.0
+
+- `brain-garden` skill: tidies the brain (files the inbox, reviews recent saves, merges, splits, links, commits).
+  A session start asks for it in the background once 10 inbox items wait or a week passed (`brain status`).
+- Agents save durable facts the owner states without asking, and say so in one line.
+- Updates: a session start says when a newer version is published (checked once a day) or when the brain lags behind
+  the CLI; the agent runs `brain update` / `brain sync` in the background. `brain update --check` asks now.
+- `brain sync` refuses a CLI older than the brain (a brain synced on another machine is never downgraded).
+
+## 0.1.0
+
+- `brain` CLI: `init`, `update`, `sync`, `search`, `capture`, `index`, `lint`, and the prompt hook.
+- Skills `brain-setup`, `brain-capture`, `brain-skill`.

@@ -20,13 +20,17 @@ keeps in sync. Public repo: generic, for anyone.
   git-ignored `.leak-terms`). Examples use placeholders (`acme`, `example.com`).
 - Nothing committed here uses a my-stack copy (they are private-mode local copies): a fresh clone must work alone.
 - A brain's files belong to its owner except what sync manages: the `brain-*` skills, the `brain` blocks of AGENTS.md
-  and .gitignore, CLAUDE.md's `@AGENTS.md` line, the hook entry in `.claude/settings.json`. Sync never overwrites
+  and .gitignore, CLAUDE.md's `@AGENTS.md` line, the hook entries in `.claude/settings.json`. Sync never overwrites
   anything else, nor a managed copy edited by hand (unless `--force`).
 - Context is the budget: `template/agents.md` is loaded in every session of every brain, the skills' descriptions
   too. Every line there must earn its place; a procedure only some tasks need is a skill.
 - Skills: English, frontmatter `name` (folder) + `description` (what, then "Use when..." with the words a request
   would use, French included), imperative body under ~150 lines, `brain-` prefix (it marks them managed).
 - A change to a command, a skill or the managed files updates `README.md` (users) in the same commit.
+- Releases: every commit that changes what a brain gets (CLI, skills, templates) bumps `package.json`'s version
+  (minor: a feature, patch: a fix) and adds its `CHANGELOG.md` section, written for the agent that runs the update:
+  what changed for the owner, and a `BREAKING: <what to change in the brain>` line when notes or skills must move.
+  Installed brains learn of it on their next session start (a test checks the two versions match).
 - `pnpm test` (node:test, `test/`) covers every command's logic; a bug fixed gets a test.
 
 ## Commands

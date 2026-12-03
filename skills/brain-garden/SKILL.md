@@ -1,31 +1,47 @@
 ---
 name: brain-garden
-description: Tidy the brain - file the inbox, review what was saved lately, merge duplicates, split notes grown too big, add missing links, fix lint, flag stale projects, then commit. Runs on its own when the session start says tidying is due, or at night from the daemon; also when asked to tidy, clean up, reorganise or review the brain (range mon brain, fais le ménage, réorganise ma mémoire).
+description: Tidy the brain - file the inbox, review what was saved lately, merge duplicates, split notes grown too big, add missing links, fix lint, archive dead projects, reread the oldest notes and drop what is no longer true, then commit. Runs on its own when the session start says tidying is due, or at night from the daemon; also when asked to tidy, clean up, reorganise or review the brain (range mon brain, fais le ménage, réorganise ma mémoire).
 ---
 
 # Tidy the brain
 
 Run it whole, without asking: every change is in git, and the report says what moved. Ask only about what needs the
-owner's judgement (step 6), all at once, at the end. In a background agent when the session start asked for it.
+owner's judgement, all at once, at the end. In a background agent when the session start asked for it.
 
-1. **State**: `brain status`, `brain lint`, `git status` (uncommitted changes from another session: leave them alone,
-   commit only your own paths).
-2. **Inbox**: file every item of `notes/inbox/` as the brain-capture skill says (the note it belongs to, updated rather
-   than duplicated), then delete the filed lines and the inbox files left empty. An item too vague to file: keep it
-   and list it in the report.
-3. **Review recent saves**: `git log --since="<last tidied>" --name-only` (`brain status` gives the date). Agents save
-   facts without asking, so remove what turned out trivial, temporary or wrong (a passing mood, a one-off detail), and
-   fix what an agent misunderstood.
-4. **Structure**:
-   - same subject in two notes: merge into the better-named one, rewrite the links (`brain search`, grep `[[slug]]`);
-   - a note over ~200 lines or covering several subjects: split it, linking the parts;
-   - notes about related things that don't link each other: add `[[slug]]` where a reader would need it;
-   - a note in the wrong folder (a person under `notes/`): move it, fix the links;
+Tokens are the cost: `brain garden --plan` already found the work. Read only the notes it names (and, to merge or
+link, the ones `brain search` finds for them); never browse folders or the whole history.
+
+1. **Plan**: `brain garden --plan`. "Nothing to tidy": run `brain garden --done` and stop. Check `git status`:
+   uncommitted changes from another session stay alone; commit only your own paths.
+2. **Inbox**: file every item as the brain-capture skill says (the note it belongs to, updated rather than
+   duplicated), then delete the filed lines and the inbox files left empty. An item too vague to file: keep it and
+   list it in the report.
+3. **Saved since the last tidying**: agents save facts without asking, so remove what turned out trivial, temporary
+   or wrong (a passing mood, a one-off detail), and fix what an agent misunderstood. `git log -p -1 -- <note>` shows
+   what changed when the note alone does not say.
+4. **Structure**, for the notes in the plan:
+   - same subject as another note: merge into the better-named one, rewrite the links (`brain search`, grep `[[slug]]`);
+   - over 200 lines or several subjects: split it, linking the parts;
+   - related notes that don't link each other: add `[[slug]]` where a reader would need it;
+   - in the wrong folder (a person under `notes/`): move it, fix the links;
    - facts copied from a live source (`sources.md` reads it): replace them with the pointer.
 5. **Lint**: fix every error, and the warnings worth it (summaries first: search and the index rely on them).
-6. **Flag, don't decide**: projects `status: active` with no update in 90 days, contradictions between notes, people
-   or projects with no note that the notes keep mentioning, tools whose `brain sources --check` says `LOGIN` or
-   `MISSING`. Each becomes one question (or the command the owner must run) for the owner.
-7. **Close**: `brain index`, `brain lint` (no errors), `brain garden --done`, then commit your paths:
-   `garden: <what changed, in a few words>`, then `brain backup` (pushes it).
-8. **Report** in a few lines: what was filed, merged, removed and split, then the questions from step 6.
+6. **Archive**: each project the plan lists as unchanged for 180 days: `status: archived`, `updated` today, one dated
+   line saying so. It stays searchable; the owner reopens it by changing the status.
+7. **Reread** the oldest notes the plan hands out, each against what newer notes say:
+   - a fact no longer true: fix it, or remove it when nothing replaces it;
+   - a decision replaced since: keep one dated line pointing to the new one, drop the rest;
+   - a note wholly obsolete (an abandoned idea, a tool gone): delete it, fix the links; git keeps it, the report names
+     it so the owner can bring it back;
+   - still right: leave it as is (`brain garden --done` records it as reread).
+8. **Ask, don't decide**: active projects unchanged for 90 days (the plan's list), contradictions between notes,
+   people or projects the notes keep mentioning without a note, tools whose `brain sources --check` says `LOGIN` or
+   `MISSING`. Each becomes one question (or the command the owner must run).
+9. **Feedback**: when the plan lists some, `brain feedback --list`. With the owner there: show them the items, and on
+   their yes run `brain feedback --send`. In a scheduled run: one question in the report ("send these N suggestions
+   to the brain's maintainers?"). When this skill or the plan misled you, `brain feedback "<what, what would have
+   helped>"` before closing.
+10. **Close**: `brain index`, `brain lint` (no errors), `brain garden --done`, then commit your paths:
+    `garden: <what changed, in a few words>`, then `brain backup` (pushes it).
+11. **Report** in a few lines, in the owner's language: what was filed, merged, split, archived, removed and deleted,
+    then the questions.

@@ -3,6 +3,17 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.13.0
+
+- Tidying costs fewer tokens: `brain garden --plan` lists the work (inbox, notes saved since the last tidying, lint,
+  notes to split, projects to archive or ask about, the oldest notes to reread), and the agent reads only those. It
+  is due on a full inbox, after a week with saves, or after a month; a week of nothing no longer starts an agent, nor
+  does an empty plan. The nightly run uses Sonnet (`gardenModel` in the machine's `schedule`).
+- Tidying now archives projects unchanged for 6 months (`status: archived`) and rereads the 5 notes longest unread
+  each time, dropping what is no longer true; a note deleted is named in the report (git keeps it).
+- `brain feedback`: agents queue what got in the way of the brain itself; the tidying asks the owner whether to send
+  the queue as issues to the brain's repository (`brain feedback --send`, with `gh`).
+
 ## 0.12.0
 
 - Windows: a tray icon (the brain logo) while the daemon runs (synced, running or failed at a glance; click to open the viewer; run a

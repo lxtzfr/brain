@@ -56,7 +56,9 @@ on your machine.
 | `brain web` | open the viewer (starts the daemon if needed) |
 | `brain daemon start|stop|restart|status` | the machine's daemon: viewer, scheduled jobs |
 | `brain daemon autostart [on|off]` | start the daemon at login |
+| `brain garden --plan` | the tidying's work list: inbox, recent saves, lint, notes to split, projects to archive, old notes to reread |
 | `brain garden --done` | record a tidying (the `brain-garden` skill's last step) |
+| `brain feedback <text>` | queue what got in the way of the brain itself; `--list`, `--send` (issues on this repository with `gh`, once you agree) |
 
 ## A brain
 
@@ -74,8 +76,14 @@ on your machine.
 Skills shipped: `brain-setup` (interview, projects, CLIs), `brain-capture` (file something in the right note),
 `brain-connect` (reach a tool through its CLI, or a small one when it has none), `brain-projects` (hand work on a repo to an agent
 or a session started there, bring decisions back), `brain-skill` (turn a workflow into your own skill), `brain-garden` (file the inbox, review recent saves, merge,
-split, link, commit). Tidying runs by itself: when a session starts and the inbox holds 10 items or the last
-tidying is a week old, the agent runs `brain-garden` in the background. Your own skills have no `brain-` prefix: `brain update` never
+split, link, archive projects unchanged for 6 months, reread the oldest notes and drop what is no longer true,
+commit). Tidying runs by itself: when a session starts and the inbox holds 10 items, a week passed with saves, or a
+month passed, the agent runs `brain-garden` in the background. It reads only what `brain garden --plan` names, and
+nothing starts when the plan is empty.
+
+The brain improves itself: when the CLI, a rule or a `brain-*` skill gets in the way, the agent queues it with
+`brain feedback`; the tidying asks you whether to send the queue as issues to this repository, whose fixes come back
+with `brain update`. Your own skills have no `brain-` prefix: `brain update` never
 touches them, nor anything outside the managed files. A managed skill you edit is kept as is (`--force` overwrites).
 
 ## Agents
@@ -105,7 +113,7 @@ The daemon also runs, per machine (`schedule` in `~/.config/brain/config.json`, 
 | Job | Default | What |
 |-----|---------|------|
 | `sync` | every 15 min | `brain backup --pull`: what other machines pushed comes in, what changed here goes out |
-| `garden` | `"03:00"`, when due | `claude -p` runs `brain-garden` unattended; its report reaches your next session |
+| `garden` | `"03:00"`, when due | `claude -p` runs `brain-garden` unattended (model: `gardenModel`, `"sonnet"`; `"default"` for your account's); its report reaches your next session |
 
 Only one machine tidies a night (a lock in `.brain/state.json`, pushed first). `brain daemon autostart on` starts the
 daemon at login (Startup folder on Windows, LaunchAgent on macOS, systemd user service on Linux); `brain update`

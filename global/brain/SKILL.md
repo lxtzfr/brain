@@ -26,3 +26,5 @@ this skill.
 - A change to a note itself (a decision rewritten, a project's status): edit the note under `brain home` following
   the brain's AGENTS.md, then `brain lint` and `brain backup`.
 - Never a secret (password, token, key): `brain capture` refuses one; name the vault item instead.
+- The brain itself got in the way (a `brain` command failed or misled): `brain feedback "<what, what would have
+  helped>"`, in English, no personal detail.

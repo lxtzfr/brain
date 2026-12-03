@@ -9,7 +9,8 @@ import { writeManifest } from '../lib/home.mjs'
 import { loadNotes } from '../lib/notes.mjs'
 import { pkg } from '../lib/package.mjs'
 import { promptHints, sessionHint } from '../lib/hook.mjs'
-import { markGardened, status } from '../lib/status.mjs'
+import { markGardened } from '../lib/garden.mjs'
+import { status } from '../lib/status.mjs'
 import { HOOKS, SKILLS_DIR, sync } from '../lib/sync.mjs'
 
 function freshBrain() {
@@ -74,26 +75,29 @@ test('capture then hook: the prompt gets the matching note path', () => {
   assert.equal(promptHints({ prompt: '/help', cwd: home }), '')
 })
 
-test('status: due on a full inbox or a week without tidying, quiet right after one', async () => {
+test('status: due on a full inbox, a week with saves, or a month; quiet right after one or after a week of nothing', async () => {
   const home = freshBrain()
   const day = (d) => new Date(2026, 11, d, 10, 0)
   for (let i = 0; i < 10; i++) capture(home, `item ${i}`, day(3))
   const notes = () => loadNotes(home)
   assert.deepEqual(status(home, notes(), day(3)).reasons, ['10 inbox items'])
-  markGardened(home, day(3))
+  markGardened(home, notes(), day(3))
   writeFileSync(join(home, 'notes/inbox/2026-12-03.md'), '---\nsummary: s\n---\n')
   assert.equal(status(home, notes(), day(9)).due, false)
+  assert.equal(status(home, notes(), day(10)).due, false)
+  assert.deepEqual(status(home, notes(), day(33)).reasons, ['last tidied 30 days ago'])
+  capture(home, 'one more', day(10))
   assert.deepEqual(status(home, notes(), day(10)).reasons, ['last tidied 7 days ago'])
-  markGardened(home, new Date())
+  markGardened(home, notes(), new Date())
   assert.equal(await sessionHint({ cwd: home }, { checkUpdate: false }), '')
-  markGardened(home, new Date(2000, 0, 1))
+  markGardened(home, notes(), new Date(2000, 0, 1))
   assert.match(await sessionHint({ cwd: home }, { checkUpdate: false }), /^\[brain\] tidying due \(last tidied \d+ days ago\): run the brain-garden skill/)
 })
 
 test('sync: refuses a CLI older than the brain, tells a lagging brain to sync', async () => {
   const home = freshBrain()
   sync(home)
-  markGardened(home)
+  markGardened(home, [])
   writeManifest(home, { brain: '0.1.0', files: {} })
   assert.match(await sessionHint({ cwd: home }, { checkUpdate: false }), /^\[brain\] this brain is at 0\.1\.0, the CLI at .*run `brain sync --commit`/)
   writeManifest(home, { brain: '999.0.0', files: {} })

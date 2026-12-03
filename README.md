@@ -10,6 +10,8 @@ teach an agent (Claude Code, Codex, Gemini CLI, Cursor...) to search it, fill it
 - **Tidies itself**: agents save what you tell them without asking, and a background agent files, merges and
   prunes it when it is due.
 - **No secrets**: `brain lint` and a pre-commit hook refuse tokens, keys and passwords; notes name the vault item.
+- **Saves itself**: after each reply, changes are committed and pushed to your (private) remote; a session starts
+  by pulling what another machine pushed. Opt out in `.brain/config.json` (`autoSave`, `autoPush`).
 - **Yours**: plain files in a git repository you push wherever you want, or nowhere.
 
 ## Install
@@ -43,7 +45,8 @@ on your machine.
 | `brain capture <text>` | append to today's inbox, filed later by an agent |
 | `brain index` | regenerate `_index.md` |
 | `brain lint` | possible secrets, missing frontmatter, broken links, duplicate titles |
-| `brain status` | inbox items, lint problems, days since the last tidying, whether it is due |
+| `brain status` | inbox items, lint problems, last tidying, unsaved files, commits to push or pull |
+| `brain backup [--no-push]` | commit every change (secrets refused) and push; the Stop hook runs it after each reply |
 | `brain garden --done` | record a tidying (the `brain-garden` skill's last step) |
 
 ## A brain
@@ -56,7 +59,7 @@ on your machine.
 ├─ projects/<slug>/   one README.md per project: what, status, decisions, where things live
 ├─ people/  notes/    everything else; notes/inbox/ for raw captures
 ├─ _index.md          generated
-└─ .claude/           skills (brain-* are managed) and hooks
+└─ .claude/           skills (brain-* are managed) and hooks (prompt hints, session chores, autosave)
 ```
 
 Skills shipped: `brain-setup` (interview, projects, CLIs), `brain-capture` (file something in the right note),

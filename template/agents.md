@@ -29,6 +29,8 @@ here follows these rules; the owner's own rules, below this block, come first wh
 - A decision is dated, with its why and the options set aside.
 - Never a secret (password, token, key, not even part of one): name the vault item that holds it.
 - Run `brain lint` after editing notes; `brain index` after adding, moving or removing one.
+- The brain saves itself: after each reply, every change is committed and pushed (`brain backup`). Never ask to
+  save, commit or push here; a commit refused for a secret comes back to you to fix.
 
 ## Skills
 

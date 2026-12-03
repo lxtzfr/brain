@@ -3,6 +3,17 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.5.0
+
+- Autosave: after each reply in a brain session (Claude Code `Stop` hook), every change is committed
+  (`brain: save <files>`) and pushed in the background when the brain has a remote; a commit refused for a secret
+  goes back to the agent to fix. Agents never ask to save, commit or push any more.
+- Session start pulls what another machine pushed (`git pull --rebase`); a conflict is rolled back and handed to a
+  background agent.
+- `brain backup [--no-push]`; `brain status` shows unsaved files and commits to push or pull; `brain sync --commit`
+  pushes too. Opt out in `.brain/config.json`: `{ "autoSave": false }` or `{ "autoPush": false }`.
+- No remote yet: `brain-setup` offers to create a private one.
+
 ## 0.4.0
 
 - Secrets: `brain lint` reports a possible secret (tokens, API keys, private keys, URL passwords, assigned

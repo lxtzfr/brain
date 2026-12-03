@@ -26,5 +26,5 @@ owner's judgement (step 6), all at once, at the end. In a background agent when 
 6. **Flag, don't decide**: projects `status: active` with no update in 90 days, contradictions between notes, people
    or projects with no note that the notes keep mentioning. Each becomes one question for the owner.
 7. **Close**: `brain index`, `brain lint` (no errors), `brain garden --done`, then commit your paths:
-   `garden: <what changed, in a few words>`. Push only if the owner's rules say so.
+   `garden: <what changed, in a few words>`, then `brain backup` (pushes it).
 8. **Report** in a few lines: what was filed, merged, removed and split, then the questions from step 6.

@@ -6,8 +6,10 @@ import { test } from 'node:test'
 import { setBlock } from '../lib/blocks.mjs'
 import { capture } from '../lib/capture.mjs'
 import { writeManifest } from '../lib/home.mjs'
-import { promptHints } from '../lib/hook.mjs'
-import { HOOK_COMMAND, SKILLS_DIR, sync } from '../lib/sync.mjs'
+import { loadNotes } from '../lib/notes.mjs'
+import { promptHints, sessionHint } from '../lib/hook.mjs'
+import { markGardened, status } from '../lib/status.mjs'
+import { HOOKS, SKILLS_DIR, sync } from '../lib/sync.mjs'
 
 function freshBrain() {
   const home = mkdtempSync(join(tmpdir(), 'brain-sync-'))
@@ -30,7 +32,7 @@ test('sync: installs skills, blocks, CLAUDE.md import, hook, sources.md; idempot
   assert.match(readFileSync(join(home, 'CLAUDE.md'), 'utf-8'), /^@AGENTS\.md$/m)
   assert.ok(existsSync(join(home, 'sources.md')))
   const settings = JSON.parse(readFileSync(join(home, '.claude/settings.json'), 'utf-8'))
-  assert.equal(settings.hooks.UserPromptSubmit[0].hooks[0].command, HOOK_COMMAND)
+  for (const [event, command] of Object.entries(HOOKS)) assert.equal(settings.hooks[event][0].hooks[0].command, command)
   assert.deepEqual(sync(home), { written: [], kept: [], removed: [] })
 })
 
@@ -68,4 +70,20 @@ test('capture then hook: the prompt gets the matching note path', () => {
   const hints = promptHints({ prompt: 'où en est le homelab proxmox ?', cwd: home })
   assert.match(hints, /^\[brain\] .*\n- notes\/inbox\/2026-12-03\.md - Raw captures/)
   assert.equal(promptHints({ prompt: '/help', cwd: home }), '')
+})
+
+test('status: due on a full inbox or a week without tidying, quiet right after one', () => {
+  const home = freshBrain()
+  const day = (d) => new Date(2026, 11, d, 10, 0)
+  for (let i = 0; i < 10; i++) capture(home, `item ${i}`, day(3))
+  const notes = () => loadNotes(home)
+  assert.deepEqual(status(home, notes(), day(3)).reasons, ['10 inbox items'])
+  markGardened(home, day(3))
+  writeFileSync(join(home, 'notes/inbox/2026-12-03.md'), '---\nsummary: s\n---\n')
+  assert.equal(status(home, notes(), day(9)).due, false)
+  assert.deepEqual(status(home, notes(), day(10)).reasons, ['last tidied 7 days ago'])
+  markGardened(home, new Date())
+  assert.equal(sessionHint({ cwd: home }), '')
+  markGardened(home, new Date(2000, 0, 1))
+  assert.match(sessionHint({ cwd: home }), /^\[brain\] tidying due \(last tidied \d+ days ago\): run the brain-garden skill/)
 })

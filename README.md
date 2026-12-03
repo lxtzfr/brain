@@ -7,6 +7,8 @@ teach an agent (Claude Code, Codex, Gemini CLI, Cursor...) to search it, fill it
   in `sources.md`, and agents run those commands.
 - **Light sessions**: nothing is loaded up front but a short `AGENTS.md`. A hook adds the paths of the notes matching
   each prompt; skills load only when a request matches them.
+- **Tidies itself**: agents save what you tell them without asking, and a background agent files, merges and
+  prunes it when it is due.
 - **Yours**: plain files in a git repository you push wherever you want, or nowhere.
 
 ## Install
@@ -38,6 +40,8 @@ on your machine.
 | `brain capture <text>` | append to today's inbox, filed later by an agent |
 | `brain index` | regenerate `_index.md` |
 | `brain lint` | missing frontmatter, broken links, duplicate titles |
+| `brain status` | inbox items, lint problems, days since the last tidying, whether it is due |
+| `brain garden --done` | record a tidying (the `brain-garden` skill's last step) |
 
 ## A brain
 
@@ -49,11 +53,13 @@ on your machine.
 ├─ projects/<slug>/   one README.md per project: what, status, decisions, where things live
 ├─ people/  notes/    everything else; notes/inbox/ for raw captures
 ├─ _index.md          generated
-└─ .claude/           skills (brain-* are managed) and the prompt hook
+└─ .claude/           skills (brain-* are managed) and hooks
 ```
 
 Skills shipped: `brain-setup` (interview, projects, CLIs), `brain-capture` (file something in the right note),
-`brain-skill` (turn a workflow into your own skill). Your own skills have no `brain-` prefix: `brain update` never
+`brain-skill` (turn a workflow into your own skill), `brain-garden` (file the inbox, review recent saves, merge,
+split, link, commit). Tidying runs by itself: when a session starts and the inbox holds 10 items or the last
+tidying is a week old, the agent runs `brain-garden` in the background. Your own skills have no `brain-` prefix: `brain update` never
 touches them, nor anything outside the managed files. A managed skill you edit is kept as is (`--force` overwrites).
 
 ## Contributing

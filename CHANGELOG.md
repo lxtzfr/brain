@@ -3,6 +3,18 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.10.0
+
+- A daemon per machine with a web viewer: `brain web` opens it (notes with links and backlinks, search, links graph,
+  projects, sources and their checks, inbox, lint, a capture box), live as notes change. `brain daemon
+  start|stop|status`, `brain daemon autostart on` to start it at login. It stays on 127.0.0.1.
+- Scheduled jobs in the daemon (`schedule` in ~/.config/brain/config.json): `brain backup --pull` every 15 minutes,
+  and the tidying at 03:00 when due, run unattended by `claude -p`; its report (`.brain/reports/`) is relayed by the
+  next session start. One machine tidies per night.
+- `brain backup --pull` pulls before saving. `brain update` and `brain sync` restart a daemon running an older version.
+- To the agent running this update: tell the owner in one line that `brain web` opens the viewer, and offer
+  `brain daemon autostart on` (pull-and-save every 15 minutes, nightly tidying).
+
 ## 0.9.1
 
 - Search rule: agents search in the notes' language (the owner's, whatever the conversation's) and retry with

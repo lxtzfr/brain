@@ -11,6 +11,10 @@ keeps in sync. Public repo: generic, for anyone.
   `.brain/manifest.json`.
 - `lib/agents.mjs`: what each supported agent reads (skills folder, context file, hooks file and events), from its
   official docs: a change there cites the doc. Adding an agent is an entry there, then its tests.
+- `lib/daemon.mjs` (one per machine: `brain daemon run`) -> `server.mjs` (JSON API, SSE, the viewer's files) and
+  `scheduler.mjs` (jobs per machine, `claude -p` for the tidying); `autostart.mjs` (login item per OS).
+- `web/`: the viewer, TanStack Start in SPA mode + Mantine + TanStack Query, built into `web/build` (committed, served by
+  the daemon; `web/dist` only prerenders the shell). Its types of the API live in `web/src/api.ts`.
 - `global/brain/SKILL.md`: the user-level skill (any project reaches the brain), installed by `lib/machine.mjs`
   from the CLI's commands only, never from `sync()`: tests must not touch the machine.
 - `template/`: `agents.md` (the managed block of a brain's AGENTS.md: the rules every agent there follows),
@@ -19,7 +23,10 @@ keeps in sync. Public repo: generic, for anyone.
 
 ## Rules
 
-- Zero runtime dependencies, Node 20+, ESM `.mjs`: the CLI installs from GitHub in seconds and runs anywhere.
+- Zero runtime dependencies, Node 20+, ESM `.mjs`: the CLI installs from GitHub in seconds and runs anywhere. The
+  viewer's packages are devDependencies: a change under `web/` runs `pnpm web:build` and commits `web/build` with it
+  (a test checks the build matches its sources).
+- The daemon's API stays local: Host header checked, POST JSON only. Live data is pushed (`/api/events`), never polled.
 - Generic: no personal data, private project, host or e-mail in any committed file (`pnpm check:leaks`, terms in the
   git-ignored `.leak-terms`). Examples use placeholders (`acme`, `example.com`).
 - Nothing committed here uses a my-stack copy (they are private-mode local copies): a fresh clone must work alone.
@@ -39,7 +46,9 @@ keeps in sync. Public repo: generic, for anyone.
 
 ## Commands
 
-- `pnpm test`, `pnpm check:leaks`.
+- `pnpm test`, `pnpm check:leaks`, `pnpm typecheck`; `pnpm web:dev` (`porlocal run web`), `pnpm web:build`.
+- Try the daemon without touching yours: `BRAIN_PORT=<port> BRAIN_CACHE_DIR=<tmp> BRAIN_CONFIG_DIR=<tmp>` and a scratch
+  brain (`brain init <tmp>`), then `brain daemon stop` with the same variables.
 - `pnpm link --global`: `brain` on this machine runs this clone (`brain update` then syncs from it, never npm).
 - `pnpm setup:hooks` (once per clone): every commit, amend, pull, rebase or branch switch here runs
   `brain sync --commit` on your brain (`$BRAIN_HOME`, else `~/brain`): it always runs what is committed here.
@@ -52,4 +61,6 @@ keeps in sync. Public repo: generic, for anyone.
 | add a command | a module in `lib/`, its entry in `lib/cli.mjs` (and `HELP`), a test, a line in `README.md` |
 | add or change a skill | `skills/<name>/SKILL.md`; try it in a brain after `brain sync` |
 | change what every agent in a brain must do | `template/agents.md`, kept short |
+| change the viewer | `web/src/routes/*` (one per page), `web/src/api.ts`; `pnpm web:build`, check it in a browser |
+| add a scheduled job | `jobsFor` in `lib/scheduler.mjs`, a default in `SCHEDULE_DEFAULTS`, a test, the README's job table |
 | change a managed file's handling | `lib/sync.mjs` + `test/sync.test.mjs`: never touch user-owned content |

@@ -71,6 +71,8 @@ Short rounds of 3-4 questions, in the owner's language; skip what the notes alre
 
 - `brain index`, `brain lint` (fix its errors).
 - Tell the owner what was written, what is missing, and which CLIs need a login.
+- The daemon: offer `brain daemon autostart on` (at login: the viewer, `brain web`, a pull-and-save every 15 minutes
+  and the nightly tidying when due); with their go, run it and give them the viewer's URL.
 - Backup: the brain commits and pushes itself after each reply. No remote yet (`git remote`): offer to create a
   private one (`gh repo create <owner>/brain-data --private --source . --push`, or their host of choice), never a
   public one; with their go, create it and run `brain backup`. `brain status` shows what is not pushed.

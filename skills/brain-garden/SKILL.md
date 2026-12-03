@@ -1,6 +1,6 @@
 ---
 name: brain-garden
-description: Tidy the brain - file the inbox, review what was saved lately, merge duplicates, split notes grown too big, add missing links, fix lint, flag stale projects, then commit. Runs on its own when the session start says tidying is due; also when asked to tidy, clean up, reorganise or review the brain (range mon brain, fais le ménage, réorganise ma mémoire).
+description: Tidy the brain - file the inbox, review what was saved lately, merge duplicates, split notes grown too big, add missing links, fix lint, flag stale projects, then commit. Runs on its own when the session start says tidying is due, or at night from the daemon; also when asked to tidy, clean up, reorganise or review the brain (range mon brain, fais le ménage, réorganise ma mémoire).
 ---
 
 # Tidy the brain

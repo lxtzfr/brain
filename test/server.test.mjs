@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { createServer, request } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { after, before, test } from 'node:test'
+import { writeManifest } from '../lib/home.mjs'
+import { linkGraph, linkResolver, rewriteLinks } from '../lib/links.mjs'
+import { pkg } from '../lib/package.mjs'
+import { createApp } from '../lib/server.mjs'
+
+process.env.BRAIN_CACHE_DIR = mkdtempSync(join(tmpdir(), 'brain-cache-'))
+
+const home = mkdtempSync(join(tmpdir(), 'brain-server-'))
+const webDir = mkdtempSync(join(tmpdir(), 'brain-web-'))
+let server
+let base
+
+function write(rel, text) {
+  mkdirSync(join(home, rel, '..'), { recursive: true })
+  writeFileSync(join(home, rel), text)
+}
+
+before(async () => {
+  writeManifest(home, { brain: pkg.version, files: {} })
+  execFileSync('git', ['init', '-q'], { cwd: home })
+  write('notes/proxmox.md', '---\nsummary: Homelab on Proxmox\n---\n# Proxmox\n\nSee [[acme]], [[nope]] and `[[acme]]`.\n')
+  write('projects/acme/README.md', '---\nsummary: Acme app\ntype: project\n---\n# Acme\n\nRuns on [proxmox](../../notes/proxmox.md).\n')
+  writeFileSync(join(webDir, '_shell.html'), '<html>shell</html>')
+  mkdirSync(join(webDir, 'assets'))
+  writeFileSync(join(webDir, 'assets', 'app-1.js'), 'console.log(1)')
+  server = createServer(createApp(home, { webDir }).handler)
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  base = `http://127.0.0.1:${server.address().port}`
+})
+
+after(() => server.close())
+
+const get = async (path, headers = {}) => {
+  const res = await fetch(`${base}${path}`, { headers })
+  return { status: res.status, type: res.headers.get('content-type'), body: res.headers.get('content-type')?.includes('json') ? await res.json() : await res.text() }
+}
+const post = async (path, body, type = 'application/json') => {
+  const res = await fetch(`${base}${path}`, { method: 'POST', headers: { 'content-type': type }, body: typeof body === 'string' ? body : JSON.stringify(body) })
+  return { status: res.status, body: await res.json() }
+}
+
+test('a note: its links pointing at the viewer, broken ones marked, code untouched, backlinks, no repeated title', async () => {
+  const { status, body } = await get('/api/note?rel=notes/proxmox.md')
+  assert.equal(status, 200)
+  assert.equal(body.body, 'See [acme](/notes/projects/acme/README.md), [nope](#broken) and `[[acme]]`.\n')
+  assert.deepEqual(body.backlinks.map((b) => b.rel), ['projects/acme/README.md'])
+  assert.equal((await get('/api/note?rel=../secret.md')).status, 404)
+})
+
+test('graph, search, notes list', async () => {
+  const graph = (await get('/api/graph')).body
+  assert.deepEqual(graph.links, [
+    { source: 'notes/proxmox.md', target: 'projects/acme/README.md' },
+    { source: 'projects/acme/README.md', target: 'notes/proxmox.md' },
+  ])
+  assert.equal((await get('/api/search?q=homelab')).body[0].rel, 'notes/proxmox.md')
+  assert.deepEqual((await get('/api/notes')).body.map((n) => n.rel), ['notes/proxmox.md', 'projects/acme/README.md'])
+})
+
+test('local only: another Host is refused, a POST must be JSON', async () => {
+  // fetch drops a Host header: a raw request sets it, as a DNS-rebinding page would.
+  const status = await new Promise((resolve) => {
+    request(`${base}/api/health`, { headers: { host: 'evil.example.com' } }, (res) => resolve(res.statusCode)).end()
+  })
+  assert.equal(status, 403)
+  assert.equal((await post('/api/capture', 'text=x', 'application/x-www-form-urlencoded')).status, 415)
+})
+
+test('capture from the viewer: saved in the inbox and committed', async () => {
+  const { status, body } = await post('/api/capture', { text: 'try the viewer' })
+  assert.equal(status, 200)
+  assert.match(body.rel, /^notes\/inbox\/\d{4}-\d{2}-\d{2}\.md$/)
+  assert.match(execFileSync('git', ['log', '--oneline', '-1'], { cwd: home, encoding: 'utf-8' }), /brain: capture/)
+  assert.equal((await post('/api/capture', { text: `token ghp_${'a'.repeat(36)}` })).status, 400)
+})
+
+test('the viewer: files, the SPA shell for any other path, never outside its folder', async () => {
+  assert.equal((await get('/assets/app-1.js')).body, 'console.log(1)')
+  assert.equal((await get('/notes/notes/proxmox.md')).body, '<html>shell</html>')
+  assert.equal((await get('/..%2f..%2fetc%2fpasswd')).body, '<html>shell</html>')
+})
+
+test('rewriteLinks and linkGraph on their own', () => {
+  const resolve = linkResolver(home, ['notes/a.md', 'notes/proxmox.md'])
+  assert.equal(rewriteLinks('[[a|the A]] [p](proxmox.md#x) [w](https://e.com/x.md)', 'notes/x.md', resolve), '[the A](/notes/notes/a.md) [p](/notes/notes/proxmox.md) [w](https://e.com/x.md)')
+  const notes = [{ rel: 'notes/a.md', title: 'A', body: '[[a]] [[b c]] [[b c]]' }, { rel: 'notes/b c.md', title: 'B', body: '' }]
+  assert.deepEqual(linkGraph(home, notes).links, [{ source: 'notes/a.md', target: 'notes/b c.md' }])
+})

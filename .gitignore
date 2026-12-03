@@ -1,3 +1,6 @@
 node_modules/
 # Private terms for `pnpm check:leaks`: listing them here would leak them.
 .leak-terms
+# The viewer's server build (only prerenders the shell) and router cache; web/build is committed.
+web/dist/
+.tanstack/

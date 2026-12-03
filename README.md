@@ -12,6 +12,8 @@ teach an agent (Claude Code, Codex, Gemini CLI, Cursor...) to search it, fill it
 - **No secrets**: `brain lint` and a pre-commit hook refuse tokens, keys and passwords; notes name the vault item.
 - **Saves itself**: after each reply, changes are committed and pushed to your (private) remote; a session starts
   by pulling what another machine pushed. Opt out in `.brain/config.json` (`autoSave`, `autoPush`).
+- **A viewer and a daemon**: `brain web` opens your notes, their links graph, search, projects and tools in the
+  browser; the same daemon pulls and saves every 15 minutes and tidies at night when it is due.
 - **Yours**: plain files in a git repository you push wherever you want, or nowhere.
 
 ## Install
@@ -49,7 +51,10 @@ on your machine.
 | `brain status` | inbox items, lint problems, last tidying, unsaved files, commits to push or pull |
 | `brain sources [--check]` | the tools in `sources.md`; `--check` runs their access checks |
 | `brain projects [--local]` | project notes and where each one's clone is on this machine |
-| `brain backup [--no-push]` | commit every change (secrets refused) and push; the Stop hook runs it after each reply |
+| `brain backup [--pull] [--no-push]` | commit every change (secrets refused) and push; the Stop hook runs it after each reply; `--pull` first brings other machines' changes |
+| `brain web` | open the viewer (starts the daemon if needed) |
+| `brain daemon start|stop|restart|status` | the machine's daemon: viewer, scheduled jobs |
+| `brain daemon autostart [on|off]` | start the daemon at login |
 | `brain garden --done` | record a tidying (the `brain-garden` skill's last step) |
 
 ## A brain
@@ -86,6 +91,24 @@ sets up further (`brain init` fills it with those installed; then `brain sync`):
 Any other agent that reads AGENTS.md runs `brain status`, `brain search` and `brain backup` itself, as AGENTS.md
 tells it.
 
+## Viewer and daemon
+
+`brain web` starts the daemon (one per machine, on `127.0.0.1:3201`, reachable from this machine only) and opens
+the viewer: an overview (inbox, lint, backup, scheduled jobs, a capture box), every note rendered with its links and
+backlinks, search, a graph of the `[[links]]`, projects with their local clones, and the tools of `sources.md` with
+their access checks. Pages update as notes change on disk.
+
+The daemon also runs, per machine (`schedule` in `~/.config/brain/config.json`, `0` or `false` turns a job off):
+
+| Job | Default | What |
+|-----|---------|------|
+| `sync` | every 15 min | `brain backup --pull`: what other machines pushed comes in, what changed here goes out |
+| `garden` | `"03:00"`, when due | `claude -p` runs `brain-garden` unattended; its report reaches your next session |
+
+Only one machine tidies a night (a lock in `.brain/state.json`, pushed first). `brain daemon autostart on` starts the
+daemon at login (Startup folder on Windows, LaunchAgent on macOS, systemd user service on Linux); `brain update`
+restarts it on the new version. Its port: `BRAIN_PORT`, or `port` in the same config file.
+
 ## From any project
 
 `brain sync` installs one small user-level skill, `brain` (`~/.claude/skills/brain`): a session in any repo can
@@ -101,7 +124,8 @@ sync` refuses until `brain update` brings the CLI up.
 
 ## Contributing
 
-`pnpm test`, `pnpm check:leaks`; `pnpm link --global` makes `brain` run your clone, and `pnpm setup:hooks` syncs your
+`pnpm test`, `pnpm check:leaks`, `pnpm typecheck`; the viewer: `pnpm web:dev` (Vite on `WEB_PORT`, 3200, `/api`
+proxied to the daemon), `pnpm web:build` before committing a change under `web/` (its build is committed). `pnpm link --global` makes `brain` run your clone, and `pnpm setup:hooks` syncs your
 brain from it on every commit. Rules: [`CLAUDE.md`](CLAUDE.md).
 
 ## License

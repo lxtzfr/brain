@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { autostartEntry } from '../lib/autostart.mjs'
+import { writeManifest } from '../lib/home.mjs'
+import { sessionHint } from '../lib/hook.mjs'
+import { pkg } from '../lib/package.mjs'
+import { createScheduler, nextRun } from '../lib/scheduler.mjs'
+import { takeUnreadReport, writeReport } from '../lib/status.mjs'
+import { webSourceHash } from '../scripts/web-stamp.mjs'
+
+process.env.BRAIN_CACHE_DIR = mkdtempSync(join(tmpdir(), 'brain-cache-'))
+process.env.BRAIN_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'brain-config-'))
+const schedule = (value) => writeFileSync(join(process.env.BRAIN_CONFIG_DIR, 'config.json'), JSON.stringify({ schedule: value }))
+
+function brain(config = {}) {
+  const home = mkdtempSync(join(tmpdir(), 'brain-jobs-'))
+  writeManifest(home, { brain: pkg.version, files: {} })
+  writeFileSync(join(home, '.brain', 'config.json'), JSON.stringify(config))
+  execFileSync('git', ['init', '-q'], { cwd: home })
+  return home
+}
+
+const at = (text) => new Date(text).getTime()
+
+test('nextRun: every N minutes after the last run, at once the first time', () => {
+  assert.equal(nextRun({ every: 15 }, null, 1000), 1000)
+  assert.equal(nextRun({ every: 15 }, at('2026-01-01T10:00'), 0), at('2026-01-01T10:15'))
+})
+
+test('nextRun: daily, the first time after the last run; a night missed asleep runs on waking', () => {
+  assert.equal(nextRun({ at: '03:00' }, at('2026-01-01T03:05'), 0), at('2026-01-02T03:00'))
+  // Started at 14:00, never ran: waits for tomorrow 03:00 rather than running at once.
+  assert.equal(nextRun({ at: '03:00' }, null, at('2026-01-01T14:00')), at('2026-01-02T03:00'))
+  assert.equal(nextRun({ at: '03:00' }, null, at('2026-01-01T01:00')), at('2026-01-01T03:00'))
+})
+
+test('the jobs follow this machine\'s schedule; 0 / false turns one off', () => {
+  schedule({ sync: 0, garden: false })
+  const scheduler = createScheduler(brain(), { tick: 3_600_000 })
+  assert.deepEqual(scheduler.list(), [])
+  scheduler.stop()
+})
+
+test('sync job: runs at once, saves the brain, records how it went and its log', async () => {
+  schedule({ sync: 15, garden: false })
+  const home = brain()
+  writeFileSync(join(home, 'note.md'), '# A note\n')
+  const changes = []
+  const scheduler = createScheduler(home, { tick: 3_600_000, onChange: (jobs) => changes.push(jobs[0].state) })
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  await scheduler.idle()
+  const [job] = scheduler.list()
+  scheduler.stop()
+  assert.equal(job.ok, true, job.summary)
+  assert.match(job.summary, /saved/)
+  assert.ok(changes.includes('running') && changes.at(-1) === 'idle')
+  assert.match(execFileSync('git', ['log', '--oneline'], { cwd: home, encoding: 'utf-8' }), /brain: save/)
+  assert.match(scheduler.logOf('sync'), /Pull and save/)
+})
+
+test('garden job: skipped when no agent of the brain runs unattended', async () => {
+  schedule({ sync: 0, garden: '03:00' })
+  const scheduler = createScheduler(brain({ agents: [] }), { tick: 3_600_000 })
+  assert.ok(scheduler.run('garden'))
+  assert.equal(scheduler.run('garden'), false) // already queued
+  await scheduler.idle()
+  const [job] = scheduler.list()
+  scheduler.stop()
+  assert.match(job.summary, /skipped: no agent/)
+})
+
+test('a tidying report reaches one session start, once; a job\'s own agent gets no chores', async () => {
+  const home = brain()
+  writeReport(home, 'Filed 3 items. Question: archive old-project?')
+  assert.equal(takeUnreadReport(home), `.brain/reports/${readdirSync(join(home, '.brain', 'reports'))[0]}`)
+  assert.equal(takeUnreadReport(home), null)
+  writeReport(home, 'Second run', new Date(Date.now() + 86_400_000))
+  process.env.BRAIN_JOB = 'garden'
+  assert.equal(await sessionHint({ cwd: home }, { checkUpdate: false }), '')
+  delete process.env.BRAIN_JOB
+  assert.match(await sessionHint({ cwd: home }, { checkUpdate: false }), /scheduled tidying left a report/)
+})
+
+test('autostart: a login item per OS, running this CLI', () => {
+  process.env.BRAIN_USER_HOME = mkdtempSync(join(tmpdir(), 'brain-user-'))
+  const win = autostartEntry('win32')
+  assert.match(win.file, /Startup[\\/]brain-daemon\.vbs$/)
+  assert.match(win.content, /bin[\\/]brain\.mjs"" daemon start", 0, False/)
+  assert.match(autostartEntry('darwin').content, /<string>daemon<\/string><string>run<\/string>/)
+  assert.match(autostartEntry('linux').content, /ExecStart=".+" ".+brain\.mjs" daemon run/)
+  delete process.env.BRAIN_USER_HOME
+})
+
+test('the committed viewer build matches its sources (pnpm web:build after changing web/)', () => {
+  const stamp = JSON.parse(readFileSync(new URL('../web/build/stamp.json', import.meta.url), 'utf-8'))
+  assert.equal(stamp.sources, webSourceHash(), 'web/ changed since the last build: run `pnpm web:build` and commit web/build')
+})

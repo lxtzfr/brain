@@ -1,6 +1,6 @@
 {
   "name": "@lxtzfr/brain",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "A personal memory any LLM can read: Markdown notes, skills, and a CLI to search, index and keep it tidy.",
   "type": "module",
   "license": "MIT",
@@ -13,6 +13,7 @@
     "skills",
     "global",
     "template",
+    "web/build",
     "CHANGELOG.md"
   ],
   "engines": {
@@ -22,8 +23,50 @@
   "scripts": {
     "test": "node --test",
     "check:leaks": "node scripts/check-leaks.mjs",
-    "setup:hooks": "git config core.hooksPath .githooks"
+    "setup:hooks": "git config core.hooksPath .githooks",
+    "web:dev": "cd web && vite dev",
+    "web:build": "cd web && vite build && node ../scripts/web-stamp.mjs",
+    "typecheck": "tsc -p web/tsconfig.json"
   },
   "repository": "github:lxtzfr/brain",
-  "author": "Alexandre Wurtz"
+  "author": "Alexandre Wurtz",
+  "devDependencies": {
+    "@mantine/core": "^9.8.3",
+    "@mantine/hooks": "^9.8.3",
+    "@mantine/notifications": "^9.8.3",
+    "@tabler/icons-react": "^3.55.0",
+    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.170.0",
+    "@types/d3-force": "^3.0.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "d3-force": "^3.0.1",
+    "postcss": "^8.5.34",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  },
+  "localDev": {
+    "services": {
+      "web": {
+        "port": 3200,
+        "run": "pnpm web:dev"
+      }
+    },
+    "env": {
+      "WEB_PORT": "{port:web}"
+    }
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
 }

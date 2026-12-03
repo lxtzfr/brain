@@ -17,6 +17,9 @@ importers:
       '@mantine/notifications':
         specifier: ^9.8.3
         version: 9.8.3(@mantine/core@9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.3(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@mantine/spotlight':
+        specifier: ^9.8.3
+        version: 9.8.3(@mantine/core@9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.3(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tabler/icons-react':
         specifier: ^3.55.0
         version: 3.55.0(react@19.3.1)
@@ -200,6 +203,14 @@ packages:
 
   '@mantine/notifications@9.8.3':
     resolution: {integrity: sha512-cabK6mieshOUke7d0PVLyRuMwaTRe3flGs9RtKxjK0uy/umZPHLUcmx/9eMOKz0B4QBJLMWlQGevNsi7vt74zg==}
+    peerDependencies:
+      '@mantine/core': 9.8.3
+      '@mantine/hooks': 9.8.3
+      react: ^19.2.0
+      react-dom: ^19.2.0
+
+  '@mantine/spotlight@9.8.3':
+    resolution: {integrity: sha512-q7iDncg1yC4aFMlrRe3HpbzNaA/KXiBhjYE49mqLpUBWhv7nE6nupcy8+EJXTmAo7AtJxCKTkipkf/xpwBrLIw==}
     peerDependencies:
       '@mantine/core': 9.8.3
       '@mantine/hooks': 9.8.3
@@ -1560,6 +1571,14 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-transition-group: 4.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+
+  '@mantine/spotlight@9.8.3(@mantine/core@9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@9.8.3(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@mantine/core': 9.8.3(@mantine/hooks@9.8.3(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@mantine/hooks': 9.8.3(react@19.3.1)
+      '@mantine/store': 9.8.3(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@mantine/store@9.8.3(react@19.3.1)':
     dependencies:

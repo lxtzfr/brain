@@ -3,6 +3,12 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.11.0
+
+- The viewer is redesigned: a home page (capture, what needs attention, recent notes, the last tidying report,
+  automations, the brain's history), a notes tree in the sidebar, notes with their neighbourhood graph, links in and
+  out and properties, a `Ctrl K` palette (search, pages, capture, sync now), light and dark themes.
+
 ## 0.10.0
 
 - A daemon per machine with a web viewer: `brain web` opens it (notes with links and backlinks, search, links graph,

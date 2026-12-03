@@ -93,3 +93,16 @@ test('rewriteLinks and linkGraph on their own', () => {
   const notes = [{ rel: 'notes/a.md', title: 'A', body: '[[a]] [[b c]] [[b c]]' }, { rel: 'notes/b c.md', title: 'B', body: '' }]
   assert.deepEqual(linkGraph(home, notes).links, [{ source: 'notes/a.md', target: 'notes/b c.md' }])
 })
+
+test('activity: the latest commits, newest first, with the notes they touched', async () => {
+  const commit = (msg) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', msg], { cwd: home })
+  execFileSync('git', ['add', 'notes'], { cwd: home })
+  commit('brain: capture')
+  execFileSync('git', ['add', 'projects'], { cwd: home })
+  commit('brain: save')
+  const list = (await get('/api/activity?limit=1')).body
+  assert.equal(list.length, 1)
+  assert.equal(list[0].subject, 'brain: save')
+  assert.deepEqual(list[0].files, ['projects/acme/README.md'])
+  assert.ok(Math.abs(list[0].at - Date.now()) < 60_000)
+})

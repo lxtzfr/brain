@@ -17,11 +17,16 @@ export interface NoteLink {
   title: string
   summary: string
 }
-export interface Note extends Omit<NoteItem, 'type' | 'updated'> {
+export interface Note {
+  rel: string
+  title: string
+  summary: string
+  tags: string[]
   data: Record<string, unknown>
   body: string
   backlinks: NoteLink[]
   file: string
+  modified: number
 }
 export interface Hit {
   rel: string
@@ -77,6 +82,12 @@ export interface SourceCheck {
   state: 'ok' | 'login' | 'missing' | 'unchecked'
   detail?: string
 }
+export interface Commit {
+  id: string
+  at: number
+  subject: string
+  files: string[]
+}
 
 export class ApiError extends Error {}
 
@@ -93,21 +104,22 @@ const get = <T,>(key: unknown[], path: string, enabled = true) => ({ queryKey: k
 export const useOverview = () => useQuery(get<Overview>(['overview'], '/api/overview'))
 export const useNotes = () => useQuery(get<NoteItem[]>(['notes'], '/api/notes'))
 export const useNote = (rel: string) => useQuery(get<Note>(['note', rel], `/api/note?rel=${encodeURIComponent(rel)}`, Boolean(rel)))
-export const useSearch = (q: string) => useQuery(get<Hit[]>(['search', q], `/api/search?q=${encodeURIComponent(q)}`, q.trim().length > 0))
+export const useSearch = (q: string) => useQuery({ ...get<Hit[]>(['search', q], `/api/search?q=${encodeURIComponent(q)}&limit=30`, q.trim().length > 0), placeholderData: (prev) => prev })
 export const useGraph = () => useQuery(get<Graph>(['graph'], '/api/graph'))
 export const useLint = () => useQuery(get<Issue[]>(['lint'], '/api/lint'))
 export const useProjects = () => useQuery(get<Project[]>(['projects'], '/api/projects'))
 export const useSources = () => useQuery(get<Source[]>(['sources'], '/api/sources'))
+export const useActivity = () => useQuery(get<Commit[]>(['activity'], '/api/activity?limit=40'))
 export const useJobLog = (id: string | null) => useQuery({ ...get<{ text: string }>(['job-log', id], `/api/jobs/log?id=${id}`, id !== null), refetchInterval: 2000 })
 
-const fail = (error: Error) => notifications.show({ color: 'red', title: 'Failed', message: error.message })
+const fail = (error: Error) => notifications.show({ color: 'red', title: 'Something went wrong', message: error.message })
 
 export function useCapture() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (text: string) => call<{ rel: string; warning: string | null }>('/api/capture', { text }),
     onSuccess: ({ rel, warning }) => {
-      notifications.show({ color: warning ? 'yellow' : 'green', title: 'Captured', message: warning ?? `Saved in ${rel}` })
+      notifications.show({ color: warning ? 'yellow' : 'teal', title: warning ? 'Captured, not committed' : 'Captured', message: warning ?? `In ${rel}, filed at the next tidying.` })
       client.invalidateQueries()
     },
     onError: fail,
@@ -124,7 +136,7 @@ export function useCheckSources() {
 
 /**
  * Follows the daemon's event stream: a note changed on disk refetches what is shown, a job update lands in the
- * overview. False while the daemon is unreachable (EventSource retries alone).
+ * overview at once. False while the daemon is unreachable (EventSource retries alone).
  */
 export function useEvents(): boolean {
   const client = useQueryClient()
@@ -138,11 +150,18 @@ export function useEvents(): boolean {
       const jobs = JSON.parse((e as MessageEvent).data) as Job[]
       client.setQueryData<Overview>(['overview'], (old) => (old ? { ...old, jobs } : old))
       // A job that just ended may have pulled, saved or tidied.
-      if (jobs.every((j) => j.state === 'idle')) client.invalidateQueries({ queryKey: ['overview'] })
+      if (jobs.every((j) => j.state === 'idle')) client.invalidateQueries()
     })
     return () => source.close()
   }, [client])
   return live
+}
+
+/** False during hydration: the shell is prerendered at `/`, so what depends on the URL renders once this is true. */
+export function useHydrated(): boolean {
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => setHydrated(true), [])
+  return hydrated
 }
 
 /** Re-renders every `everyMs`: relative times move between pushes. */
@@ -159,9 +178,50 @@ export function ago(ms: number | null, now = Date.now()): string {
   if (!ms) return 'never'
   const diff = Math.round((now - ms) / 1000)
   const abs = Math.abs(diff)
-  const [n, unit] = abs < 60 ? [abs, 's'] : abs < 3600 ? [Math.round(abs / 60), 'min'] : abs < 86400 ? [Math.round(abs / 3600), 'h'] : [Math.round(abs / 86400), 'd']
+  if (abs < 45) return diff >= 0 ? 'just now' : 'in a moment'
+  const [n, unit] = abs < 3600 ? [Math.round(abs / 60), 'min'] : abs < 86400 ? [Math.round(abs / 3600), 'h'] : [Math.round(abs / 86400), 'd']
   return diff >= 0 ? `${n} ${unit} ago` : `in ${n} ${unit}`
 }
 
 /** The URL of a note's page. */
 export const noteHref = (rel: string) => `/notes/${rel.split('/').map(encodeURIComponent).join('/')}`
+
+export interface TreeFolder {
+  name: string
+  path: string
+  folders: TreeFolder[]
+  notes: NoteItem[]
+}
+
+/** The notes as folders, README first then by title: what the sidebar shows. */
+export function noteTree(notes: NoteItem[]): TreeFolder {
+  const root: TreeFolder = { name: '', path: '', folders: [], notes: [] }
+  for (const note of notes) {
+    const parts = note.rel.split('/')
+    let folder = root
+    for (const part of parts.slice(0, -1)) {
+      let next = folder.folders.find((f) => f.name === part)
+      if (!next) {
+        next = { name: part, path: folder.path ? `${folder.path}/${part}` : part, folders: [], notes: [] }
+        folder.folders.push(next)
+      }
+      folder = next
+    }
+    folder.notes.push(note)
+  }
+  const sort = (folder: TreeFolder) => {
+    folder.folders.sort((a, b) => a.name.localeCompare(b.name))
+    folder.notes.sort((a, b) => Number(b.rel.endsWith('README.md')) - Number(a.rel.endsWith('README.md')) || a.title.localeCompare(b.title))
+    folder.folders.forEach(sort)
+  }
+  sort(root)
+  return root
+}
+
+/** Colors per top folder, the same on every page (graph, tree, lists). */
+const GROUP_COLORS: Record<string, string> = { me: 'pink', projects: 'teal', people: 'orange', notes: 'accent', root: 'gray' }
+const SPARE = ['grape', 'cyan', 'lime', 'yellow', 'red', 'blue']
+export function groupColor(group: string): string {
+  return GROUP_COLORS[group] ?? SPARE[[...group].reduce((h, c) => h + c.charCodeAt(0), 0) % SPARE.length]!
+}
+export const groupOf = (rel: string) => (rel.includes('/') ? rel.split('/')[0]! : 'root')

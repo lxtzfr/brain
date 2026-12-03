@@ -1,0 +1,185 @@
+/* Surfaces and lines shared by every page. Not light-dark() here: Mantine's postcss turns it into
+   `[data-mantine-color-scheme=dark] :root`, which never matches the root itself. */
+:root {
+  --app-bg: #f7f7f9;
+  --app-panel: #ffffff;
+  --app-sidebar: #f1f1f4;
+  --app-hover: rgba(20, 22, 30, 0.05);
+  --app-active: rgba(79, 99, 230, 0.1);
+  --app-border: #e6e6ec;
+  --app-muted: #6b6f7b;
+  --app-faint: #9a9ea8;
+}
+:root[data-mantine-color-scheme='dark'] {
+  --app-bg: var(--mantine-color-dark-9);
+  --app-panel: var(--mantine-color-dark-8);
+  --app-sidebar: var(--mantine-color-dark-8);
+  --app-hover: rgba(255, 255, 255, 0.05);
+  --app-active: rgba(111, 128, 234, 0.16);
+  --app-border: var(--mantine-color-dark-6);
+  --app-muted: var(--mantine-color-dark-2);
+  --app-faint: var(--mantine-color-dark-3);
+}
+
+html,
+body {
+  background: var(--app-bg);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+::selection {
+  background: light-dark(rgba(79, 99, 230, 0.2), rgba(111, 128, 234, 0.35));
+}
+
+.panel {
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
+  border-radius: var(--mantine-radius-lg);
+}
+
+.muted {
+  color: var(--app-muted);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--app-faint);
+}
+
+/* A note's body: a reading column, quiet headings, code and tables that fit the page. */
+.prose {
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: light-dark(#23252b, #e2e4e9);
+  max-width: 72ch;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin: 1.9em 0 0.6em;
+}
+.prose h1 {
+  font-size: 1.6em;
+}
+.prose h2 {
+  font-size: 1.3em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--app-border);
+}
+.prose h3 {
+  font-size: 1.1em;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre,
+.prose table {
+  margin: 0 0 1em;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li {
+  margin: 0.25em 0;
+}
+.prose li::marker {
+  color: var(--app-faint);
+}
+.prose a {
+  color: var(--mantine-color-accent-light-color);
+  text-decoration: none;
+  border-bottom: 1px solid light-dark(rgba(79, 99, 230, 0.3), rgba(111, 128, 234, 0.4));
+  transition: border-color 120ms;
+}
+.prose a:hover {
+  border-bottom-color: currentColor;
+}
+.prose a.broken {
+  color: var(--mantine-color-red-light-color);
+  border-bottom: 1px dashed currentColor;
+  cursor: help;
+}
+.prose code {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.86em;
+  padding: 0.15em 0.4em;
+  border-radius: 5px;
+  background: light-dark(#f0f0f4, var(--mantine-color-dark-6));
+}
+.prose pre {
+  padding: 14px 16px;
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(#f4f4f7, var(--mantine-color-dark-7));
+  border: 1px solid var(--app-border);
+  overflow-x: auto;
+  line-height: 1.55;
+}
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.85em;
+}
+.prose blockquote {
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--mantine-color-accent-light-color);
+  color: var(--app-muted);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93em;
+  display: block;
+  overflow-x: auto;
+}
+.prose th,
+.prose td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--app-border);
+  text-align: left;
+}
+.prose th {
+  font-weight: 600;
+  color: var(--app-muted);
+}
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--app-border);
+  margin: 2em 0;
+}
+.prose input[type='checkbox'] {
+  margin-right: 0.5em;
+  accent-color: var(--mantine-color-accent-filled);
+}
+.prose li:has(> input[type='checkbox']) {
+  list-style: none;
+  margin-left: -1.3em;
+}
+
+/* A clickable row in a list: the whole row is the link. */
+.row {
+  display: block;
+  width: 100%;
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+  text-decoration: none;
+  transition: background 100ms;
+}
+.row:hover {
+  background: var(--app-hover);
+}

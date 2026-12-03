@@ -1,40 +1,33 @@
-import { Anchor, Typography } from '@mantine/core'
 import { Link } from '@tanstack/react-router'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
-/** A note's body: the daemon already rewrote its note links to /notes/<path> (#broken when they lead nowhere). */
+/** A note's body as a reading column. The daemon already rewrote note links to /notes/<path> (#broken: none). */
 export function Markdown({ text }: { text: string }) {
   return (
-    <Typography>
+    <div className="prose">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
           a: ({ href = '', children }) => {
             if (href === '#broken') {
               return (
-                <Anchor c="red" title="Broken link: no note has this name" underline="always">
+                <a className="broken" title="No note has this name yet">
                   {children}
-                </Anchor>
+                </a>
               )
             }
-            if (href.startsWith('/notes/')) {
-              return (
-                <Anchor component={Link} to={decodeURI(href)}>
-                  {children}
-                </Anchor>
-              )
-            }
+            if (href.startsWith('/notes/')) return <Link to={decodeURI(href)}>{children}</Link>
             return (
-              <Anchor href={href} target="_blank" rel="noreferrer">
+              <a href={href} target="_blank" rel="noreferrer">
                 {children}
-              </Anchor>
+              </a>
             )
           },
         }}
       >
         {text}
       </ReactMarkdown>
-    </Typography>
+    </div>
   )
 }

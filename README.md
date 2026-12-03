@@ -94,9 +94,10 @@ tells it.
 ## Viewer and daemon
 
 `brain web` starts the daemon (one per machine, on `127.0.0.1:3201`, reachable from this machine only) and opens
-the viewer: an overview (inbox, lint, backup, scheduled jobs, a capture box), every note rendered with its links and
-backlinks, search, a graph of the `[[links]]`, projects with their local clones, and the tools of `sources.md` with
-their access checks. Pages update as notes change on disk.
+the viewer: a home page (a capture box, what needs attention, recent notes, the last tidying report, scheduled jobs,
+the brain's history), every note rendered with its links, backlinks and neighbourhood, a notes tree, search
+(`Ctrl K` anywhere: notes, pages, actions), a graph of the `[[links]]`, projects with their local clones, and the
+tools of `sources.md` with their access checks. Light and dark. Pages update as notes change on disk.
 
 The daemon also runs, per machine (`schedule` in `~/.config/brain/config.json`, `0` or `false` turns a job off):
 

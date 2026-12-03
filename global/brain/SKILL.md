@@ -12,7 +12,8 @@ this skill.
 ## Look something up
 
 - `brain search <words>`: note paths (relative to `brain home`), titles, summaries. Read only the notes that match;
-  never load whole folders.
+  never load whole folders. It matches words, not meaning: search in the owner's language (the notes'), and with
+  synonyms when nothing fits.
 - This repo's own note: `brain search <repo or project name>`, then `projects/<slug>/README.md` (decisions, where
   things live, how the owner works on it).
 - Live data (issues, deploys, accounts) is not in notes: the brain's `sources.md` says which CLI reads it.
@@ -20,7 +21,7 @@ this skill.
 ## Save something
 
 - A durable fact, decision or idea (about this project, the owner, a person): `brain capture "<project>: <what>,
-  because <why>"`. It lands in the brain's inbox, is saved and pushed at once, and the next tidying files it. Do it
+  because <why>"`, in the owner's language. It lands in the brain's inbox, is saved and pushed at once, and the next tidying files it. Do it
   without asking, then say so in one line.
 - A change to a note itself (a decision rewritten, a project's status): edit the note under `brain home` following
   the brain's AGENTS.md, then `brain lint` and `brain backup`.

@@ -9,6 +9,8 @@ here follows these rules; the owner's own rules, below this block, come first wh
 - A prompt may come with a `[brain]` list of matching notes: read the relevant ones before answering.
 - Otherwise, before answering anything about the owner, a project or a past decision: `brain search <words>`, then
   read only what matches. Never load whole folders; `_index.md` lists every note when a search finds nothing.
+- Search matches words, not meaning: search in the notes' language (the owner's, whatever the conversation's), and
+  when nothing fits, again with synonyms or broader words before concluding the brain does not know.
 - Live data stays in its app: `sources.md` says which CLI reads what. Run it there; never copy its output into a note.
 
 ## Layout

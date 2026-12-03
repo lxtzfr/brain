@@ -3,6 +3,12 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.9.1
+
+- Search rule: agents search in the notes' language (the owner's, whatever the conversation's) and retry with
+  synonyms before concluding the brain does not know; captures from other projects are written in the owner's
+  language too.
+
 ## 0.9.0
 
 - Other agents: `agents` in `.brain/config.json` (`brain init` lists the ones installed; Claude Code by default).

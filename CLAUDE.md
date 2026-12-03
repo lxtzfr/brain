@@ -1,0 +1,44 @@
+# brain
+
+The product: a CLI (`brain`) and skills that turn a folder of Markdown notes into a memory any LLM can read. This
+repo is the source; each user's brain is a separate folder (`~/brain`) that `brain init` creates and `brain update`
+keeps in sync. Public repo: generic, for anyone.
+
+## Layout
+
+- `bin/brain.mjs` -> `lib/cli.mjs` (commands) -> one module per concern in `lib/` (no barrel).
+- `skills/<name>/SKILL.md`: copied into a brain's `.claude/skills/` by `lib/sync.mjs`, tracked by hash in its
+  `.brain/manifest.json`.
+- `template/`: `agents.md` (the managed block of a brain's AGENTS.md: the rules every agent there follows),
+  `gitignore` (managed block), `sources.md` (written once).
+- `install.sh` / `install.ps1`: the one-line installers (npm install from GitHub, then `brain init`).
+
+## Rules
+
+- Zero runtime dependencies, Node 20+, ESM `.mjs`: the CLI installs from GitHub in seconds and runs anywhere.
+- Generic: no personal data, private project, host or e-mail in any committed file (`pnpm check:leaks`, terms in the
+  git-ignored `.leak-terms`). Examples use placeholders (`acme`, `example.com`).
+- Nothing committed here uses a my-stack copy (they are private-mode local copies): a fresh clone must work alone.
+- A brain's files belong to its owner except what sync manages: the `brain-*` skills, the `brain` blocks of AGENTS.md
+  and .gitignore, CLAUDE.md's `@AGENTS.md` line, the hook entry in `.claude/settings.json`. Sync never overwrites
+  anything else, nor a managed copy edited by hand (unless `--force`).
+- Context is the budget: `template/agents.md` is loaded in every session of every brain, the skills' descriptions
+  too. Every line there must earn its place; a procedure only some tasks need is a skill.
+- Skills: English, frontmatter `name` (folder) + `description` (what, then "Use when..." with the words a request
+  would use, French included), imperative body under ~150 lines, `brain-` prefix (it marks them managed).
+- A change to a command, a skill or the managed files updates `README.md` (users) in the same commit.
+- `pnpm test` (node:test, `test/`) covers every command's logic; a bug fixed gets a test.
+
+## Commands
+
+- `pnpm test`, `pnpm check:leaks`.
+- `pnpm link --global`: `brain` on this machine runs this clone (`brain update` then syncs from it, never npm).
+
+## Task index
+
+| When you... | Do |
+|-------------|----|
+| add a command | a module in `lib/`, its entry in `lib/cli.mjs` (and `HELP`), a test, a line in `README.md` |
+| add or change a skill | `skills/<name>/SKILL.md`; try it in a brain after `brain sync` |
+| change what every agent in a brain must do | `template/agents.md`, kept short |
+| change a managed file's handling | `lib/sync.mjs` + `test/sync.test.mjs`: never touch user-owned content |

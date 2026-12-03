@@ -1,0 +1,69 @@
+---
+name: brain-setup
+description: Set up or refresh the brain - interview the owner, write me/ and projects/, find the CLIs installed on the machine and fill sources.md. Use when the brain is new or nearly empty, or when asked to set up, onboard, fill or refresh it (configure mon brain, présente-toi, remplis ma mémoire, mets à jour mes projets).
+---
+
+# Set up the brain
+
+The goal is a brain an agent can act on from the first session: who the owner is, what they work on, where things
+live and which tools reach them. Ask, never guess; write only what the owner confirmed.
+
+## 1. See what is there
+
+- `brain lint`, then list `me/`, `projects/`, `sources.md`. A brain that already has notes: fill the gaps and ask
+  before rewriting anything.
+
+## 2. Interview
+
+Short rounds of 3-4 questions, in the owner's language; skip what the notes already answer.
+
+1. Who: the name to use, role, what they do, timezone, the languages they speak and want notes in.
+2. How to work with them: tone, level of detail, what to do without asking and what to ask first, pet peeves.
+3. What they work on: each project in one line, its status (active, paused, idea), where the code, tasks and
+   deploys live.
+4. People they work with often (optional): name, role, how they relate to the projects.
+5. What they want the brain for: what they keep forgetting, what they repeat to every new session.
+
+## 3. Scan, with their go
+
+- Code: ask for the folders holding their repos (`~/Git`, `~/code`...). For each repo, read its README and package
+  manifest and `git remote -v`, then propose a project list; the owner picks what goes in.
+- CLIs: check which are installed (`command -v <cli>`, `where <cli>` on Windows): `gh`, `glab`, `git`, `bw`, `op`,
+  `wrangler`, `vercel`, `netlify`, `fly`, `gcloud`, `aws`, `az`, `docker`, `kubectl`, `stripe`, `supabase`,
+  `sentry-cli`, `tailscale`, `ssh`, and any the projects mention. For each one, run its read-only access check
+  (`gh auth status`, `wrangler whoami`, `bw status`...). Never log in for the owner: list the ones waiting for a login.
+
+## 4. Write
+
+- `me/profile.md` (who) and `me/preferences.md` (how to work with them): short, prescriptive, frontmatter as AGENTS.md
+  says.
+- `projects/<slug>/README.md` for each project kept:
+
+  ```markdown
+  ---
+  summary: <what it is, in one line>
+  type: project
+  status: active
+  tags: [<stack>, <domain>]
+  updated: YYYY-MM-DD
+  source: <repo URL or local path>
+  ---
+  # <Name>
+
+  <What and why, 2-3 lines.>
+
+  ## Where
+  - Code: <repo URL>, cloned at <path>. Work on it through an agent started there (reads its CLAUDE.md/AGENTS.md).
+  - Tasks, deploys, monitoring: <tool + the sources.md entry that reads it>
+
+  ## Decisions
+  - YYYY-MM-DD: <decision>, because <why> (rejected: <option>)
+  ```
+
+- `sources.md`: one section per CLI found (cli, check, read, write (ask first)), credentials never.
+
+## 5. Finish
+
+- `brain index`, `brain lint` (fix its errors).
+- Tell the owner what was written, what is missing, and which CLIs need a login.
+- Offer to commit, and to push to a private remote of their choice: never push unasked, never to a public repo.

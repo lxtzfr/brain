@@ -1,0 +1,3 @@
+node_modules/
+# Private terms for `pnpm check:leaks`: listing them here would leak them.
+.leak-terms

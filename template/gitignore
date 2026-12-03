@@ -1,0 +1,7 @@
+# Managed by `brain update`: never edit inside this block.
+# Secrets never enter the brain; per-machine files stay on the machine.
+.env
+.env.*
+*.local.md
+.claude/settings.local.json
+node_modules/

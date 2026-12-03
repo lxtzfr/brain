@@ -72,6 +72,20 @@ split, link, commit). Tidying runs by itself: when a session starts and the inbo
 tidying is a week old, the agent runs `brain-garden` in the background. Your own skills have no `brain-` prefix: `brain update` never
 touches them, nor anything outside the managed files. A managed skill you edit is kept as is (`--force` overwrites).
 
+## Agents
+
+AGENTS.md is the shared rulebook, read by most agents. `agents` in `.brain/config.json` says which ones the brain
+sets up further (`brain init` fills it with those installed; then `brain sync`):
+
+| Agent | Skills | Hooks (prompt hints, session chores, autosave) |
+|-------|--------|------|
+| `claude` (Claude Code) | `.claude/skills` | `.claude/settings.json` |
+| `codex` (Codex) | `.agents/skills` | `.codex/hooks.json` (trust it once with `/hooks`) |
+| `gemini` (Gemini CLI) | `.agents/skills`, `GEMINI.md` imports AGENTS.md | `.gemini/settings.json` |
+
+Any other agent that reads AGENTS.md runs `brain status`, `brain search` and `brain backup` itself, as AGENTS.md
+tells it.
+
 ## From any project
 
 `brain sync` installs one small user-level skill, `brain` (`~/.claude/skills/brain`): a session in any repo can

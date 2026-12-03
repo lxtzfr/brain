@@ -9,6 +9,8 @@ keeps in sync. Public repo: generic, for anyone.
 - `bin/brain.mjs` -> `lib/cli.mjs` (commands) -> one module per concern in `lib/` (no barrel).
 - `skills/<name>/SKILL.md`: copied into a brain's `.claude/skills/` by `lib/sync.mjs`, tracked by hash in its
   `.brain/manifest.json`.
+- `lib/agents.mjs`: what each supported agent reads (skills folder, context file, hooks file and events), from its
+  official docs: a change there cites the doc. Adding an agent is an entry there, then its tests.
 - `global/brain/SKILL.md`: the user-level skill (any project reaches the brain), installed by `lib/machine.mjs`
   from the CLI's commands only, never from `sync()`: tests must not touch the machine.
 - `template/`: `agents.md` (the managed block of a brain's AGENTS.md: the rules every agent there follows),

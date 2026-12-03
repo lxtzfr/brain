@@ -23,6 +23,9 @@ Short rounds of 3-4 questions, in the owner's language; skip what the notes alre
    deploys live.
 4. People they work with often (optional): name, role, how they relate to the projects.
 5. What they want the brain for: what they keep forgetting, what they repeat to every new session.
+6. Which AI agents they use (Claude Code, Codex, Gemini CLI): `agents` in `.brain/config.json` (`brain init` put
+   the ones installed here), then `brain sync` installs each one's skills and hooks. Codex asks the owner to trust
+   the project's hooks once (`/hooks`).
 
 ## 3. Scan, with their go
 

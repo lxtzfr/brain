@@ -3,6 +3,17 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.9.0
+
+- Other agents: `agents` in `.brain/config.json` (`brain init` lists the ones installed; Claude Code by default).
+  Codex and Gemini CLI get the `brain-*` skills in `.agents/skills`, their hooks (Codex: `.codex/hooks.json`, trusted
+  once with `/hooks`; Gemini CLI: `.gemini/settings.json`, `--json` output) and Gemini CLI a `GEMINI.md` importing
+  AGENTS.md; the user-level `brain` skill goes to `~/.agents/skills` for them. Dropping an agent removes what was
+  installed for it.
+- Agents without the brain's hooks (Cursor and others reading AGENTS.md) are told to run `brain status`,
+  `brain search` and `brain backup` themselves. Cursor-specific skills and hooks are not installed: its docs could
+  not be checked.
+
 ## 0.8.0
 
 - `brain-projects` skill: work on a project from the brain by handing it to an agent (questions, reviews, small

@@ -31,6 +31,8 @@ here follows these rules; the owner's own rules, below this block, come first wh
 - Run `brain lint` after editing notes; `brain index` after adding, moving or removing one.
 - The brain saves itself: after each reply, every change is committed and pushed (`brain backup`). Never ask to
   save, commit or push here; a commit refused for a secret comes back to you to fix.
+- An agent without the brain's hooks (no `[brain]` lines ever reach it): run `brain status` when a session starts
+  and do what it says is due, `brain search` before answering, `brain backup` after changing notes.
 
 ## Skills
 

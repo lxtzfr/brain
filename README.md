@@ -142,7 +142,9 @@ sync` refuses until `brain update` brings the CLI up.
 ## Contributing
 
 `pnpm test`, `pnpm check:leaks`, `pnpm typecheck`; the viewer: `pnpm web:dev` (Vite on `WEB_PORT`, 3200, `/api`
-proxied to the daemon), `pnpm web:build` before committing a change under `web/` (its build is committed). `pnpm link --global` makes `brain` run your clone, and `pnpm setup:hooks` syncs your
+proxied to the daemon), `pnpm web:build` builds it (git-ignored; the git hooks rebuild it when `web/` changed). Pushing a new version to
+`main` releases it: CI tests, builds the viewer and attaches the packed CLI to a `v<version>` release, which the
+installers and `brain update` install. `pnpm link --global` makes `brain` run your clone, and `pnpm setup:hooks` syncs your
 brain from it on every commit. Rules: [`CLAUDE.md`](CLAUDE.md).
 
 ## License

@@ -1,10 +1,10 @@
 # brain installer (Windows): irm https://raw.githubusercontent.com/lxtzfr/brain/main/install.ps1 | iex
-# Installs the `brain` CLI with npm, then creates a brain in $env:BRAIN_HOME (default ~\brain).
+# Installs the `brain` CLI with npm (the latest release), then creates a brain in $env:BRAIN_HOME (default ~\brain).
 # A script block: `irm | iex` runs in the caller's session, whose settings must not change.
 & {
   $ErrorActionPreference = 'Stop'
 
-  $repo = if ($env:BRAIN_REPO) { $env:BRAIN_REPO } else { 'github:lxtzfr/brain' }
+  $repo = if ($env:BRAIN_REPO) { $env:BRAIN_REPO } else {URL}
   $homeDir = if ($env:BRAIN_HOME) { $env:BRAIN_HOME } else { Join-Path $HOME 'brain' }
 
   if (-not (Get-Command node -ErrorAction SilentlyContinue)) {

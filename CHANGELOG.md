@@ -3,6 +3,14 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.14.1
+
+- The CLI now installs from GitHub releases (`brain.tgz`, built by CI with the viewer inside) instead of the
+  repository, which no longer holds the viewer's build. `brain update` and the installers take the latest release;
+  `brain update --check` reads it.
+  BREAKING: a CLI installed from the repository before 0.14.1 updates itself from the repository once more, without
+  the viewer (`brain web` says "not built"): run `brain update` a second time, it then installs the release.
+
 ## 0.14.0
 
 - Todos: a todo is `- [ ] <text> due:YYYY-MM-DD` (date optional) in its project's tracker or note, else

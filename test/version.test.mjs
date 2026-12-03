@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { changesBetween, parseChangelog } from '../lib/changelog.mjs'
 import { pkg } from '../lib/package.mjs'
-import { compareVersions, rawUrl } from '../lib/version.mjs'
+import { compareVersions, installSource } from '../lib/version.mjs'
 
 test('compareVersions: numeric parts, a missing version is the oldest', () => {
   assert.equal(compareVersions('0.10.0', '0.9.9'), 1)
@@ -11,10 +11,9 @@ test('compareVersions: numeric parts, a missing version is the oldest', () => {
   assert.equal(compareVersions(null, '0.1.0'), -1)
 })
 
-test('rawUrl: github shorthand, with or without a ref', () => {
-  assert.equal(rawUrl('github:acme/brain', 'package.json'), 'https://raw.githubusercontent.com/acme/brain/main/package.json')
-  assert.equal(rawUrl('github:acme/brain#next', 'x'), 'https://raw.githubusercontent.com/acme/brain/next/x')
-  assert.equal(rawUrl('https://example.com/x.git', 'x'), null)
+test('installSource: the latest release of a github repository, else the repository as given', () => {
+  assert.equal(installSource('github:acme/brain'), 'https://github.com/acme/brain/releases/latest/download/brain.tgz')
+  assert.equal(installSource('https://example.com/x.git'), 'https://example.com/x.git')
 })
 
 test('changelog: the sections an update brings', () => {

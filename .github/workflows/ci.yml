@@ -1,0 +1,69 @@
+# Tests on every push and pull request; on main, a version not released yet (package.json) is released: the viewer
+# built, the CLI packed into brain.tgz and attached to a `v<version>` release, which installs and `brain update` fetch.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Some tests commit in scratch brains.
+      - run: git config --global user.name ci && git config --global user.email ci@example.com
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm check:leaks
+      - run: pnpm web:build
+
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version not released yet?
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already released"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.version.outputs.new == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.version.outputs.new == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.version.outputs.new == 'true'
+        name: Build and pack
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm web:build
+          mv "$(npm pack --silent)" brain.tgz
+          # The release notes: this version's CHANGELOG section.
+          awk -v v="## ${{ steps.version.outputs.version }}" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+      - if: steps.version.outputs.new == 'true'
+        name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ steps.version.outputs.version }}" brain.tgz --target "$GITHUB_SHA" --title "v${{ steps.version.outputs.version }}" --notes-file notes.md

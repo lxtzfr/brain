@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -10,7 +10,6 @@ import { sessionHint } from '../lib/hook.mjs'
 import { pkg } from '../lib/package.mjs'
 import { createScheduler, nextRun } from '../lib/scheduler.mjs'
 import { takeUnreadReport, writeReport } from '../lib/status.mjs'
-import { webSourceHash } from '../scripts/web-stamp.mjs'
 
 process.env.BRAIN_CACHE_DIR = mkdtempSync(join(tmpdir(), 'brain-cache-'))
 process.env.BRAIN_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'brain-config-'))
@@ -95,7 +94,3 @@ test('autostart: a login item per OS, running this CLI', () => {
   delete process.env.BRAIN_USER_HOME
 })
 
-test('the committed viewer build matches its sources (pnpm web:build after changing web/)', () => {
-  const stamp = JSON.parse(readFileSync(new URL('../web/build/stamp.json', import.meta.url), 'utf-8'))
-  assert.equal(stamp.sources, webSourceHash(), 'web/ changed since the last build: run `pnpm web:build` and commit web/build')
-})

@@ -18,8 +18,8 @@ keeps in sync. Public repo: generic, for anyone.
   `status.mjs` says when it is due. `feedback.mjs`: the queue of product feedback, sent as issues here.
 - `lib/proc.mjs`: every process the CLI starts (a test checks it), hidden: on Windows the console-less daemon would
   flash a window per `git`.
-- `web/`: the viewer, TanStack Start in SPA mode + Mantine + TanStack Query, built into `web/build` (committed, served by
-  the daemon; `web/dist` only prerenders the shell). Its types of the API live in `web/src/api.ts`.
+- `web/`: the viewer, TanStack Start in SPA mode + Mantine + TanStack Query, built into `web/build` (git-ignored: in the
+  released package; served by the daemon; `web/dist` only prerenders the shell). Its types of the API live in `web/src/api.ts`.
 - `global/brain/SKILL.md`: the user-level skill (any project reaches the brain), installed by `lib/machine.mjs`
   from the CLI's commands only, never from `sync()`: tests must not touch the machine.
 - `template/`: `agents.md` (the managed block of a brain's AGENTS.md: the rules every agent there follows),
@@ -28,9 +28,9 @@ keeps in sync. Public repo: generic, for anyone.
 
 ## Rules
 
-- Zero runtime dependencies, Node 20+, ESM `.mjs`: the CLI installs from GitHub in seconds and runs anywhere. The
-  viewer's packages are devDependencies: a change under `web/` runs `pnpm web:build` and commits `web/build` with it
-  (a test checks the build matches its sources).
+- Zero runtime dependencies, Node 20+, ESM `.mjs`: the CLI installs in seconds and runs anywhere. The viewer's
+  packages are devDependencies: `web/build` is never committed. CI builds it into the released package; in a dev
+  clone, the git hooks rebuild it when `web/` changed (`scripts/web-stamp.mjs --stale`).
 - The daemon's API stays local: Host header checked, POST JSON only. Live data is pushed (`/api/events`), never polled.
 - Generic: no personal data, private project, host or e-mail in any committed file (`pnpm check:leaks`, terms in the
   git-ignored `.leak-terms`). Examples use placeholders (`acme`, `example.com`).
@@ -46,7 +46,9 @@ keeps in sync. Public repo: generic, for anyone.
 - Releases: every commit that changes what a brain gets (CLI, skills, templates) bumps `package.json`'s version
   (minor: a feature, patch: a fix) and adds its `CHANGELOG.md` section, written for the agent that runs the update:
   what changed for the owner, and a `BREAKING: <what to change in the brain>` line when notes or skills must move.
-  Installed brains learn of it on their next session start (a test checks the two versions match).
+  Installed brains learn of it on their next session start (a test checks the two versions match). Pushed to `main`,
+  a version not released yet is released by CI (`.github/workflows/ci.yml`): tag `v<version>`, `brain.tgz` attached,
+  its changelog section as notes; installs and `brain update` take the latest release. Never tag by hand.
 - `pnpm test` (node:test, `test/`) covers every command's logic; a bug fixed gets a test.
 
 ## Commands

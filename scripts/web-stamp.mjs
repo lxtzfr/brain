@@ -1,7 +1,7 @@
-// The viewer's build is committed (web/build): this hash of what it is built from, stored next to it by `pnpm web:build`,
-// lets a test catch a source change committed without its rebuild.
+// This hash of what the viewer is built from, stored next to its build by `pnpm web:build`, tells a dev clone's git
+// hooks whether web/build is stale: `node scripts/web-stamp.mjs --stale` exits 0 when it must be rebuilt.
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -26,7 +26,18 @@ export function webSourceHash() {
   return hash.digest('hex')
 }
 
+/** True when web/build is missing or was built from other sources. */
+export function isStale() {
+  if (!existsSync(STAMP)) return true
+  try {
+    return JSON.parse(readFileSync(STAMP, 'utf-8')).sources !== webSourceHash()
+  } catch {
+    return true
+  }
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  if (process.argv[2] === '--stale') process.exit(isStale() ? 0 : 1)
   writeFileSync(STAMP, `${JSON.stringify({ sources: webSourceHash() }, null, 2)}\n`, 'utf-8')
   console.log(`[web] stamp written: ${relative(ROOT, STAMP)}`)
 }

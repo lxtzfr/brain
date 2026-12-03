@@ -1,7 +1,16 @@
 #!/bin/sh
 # Syncs this clone's committed skills and templates into the developer's brain ($BRAIN_HOME, else ~/brain) and commits
 # them there, so the brain always runs what was just committed. Enabled per clone with `pnpm setup:hooks`.
+# Rebuilds the viewer first when its sources changed (web/build is not committed: the daemon serves this clone's).
 # Never fails the git command that triggered it: a problem is only printed.
 root="$(git rev-parse --show-toplevel)"
+if node "$root/scripts/web-stamp.mjs" --stale; then
+  if [ -d "$root/node_modules" ]; then
+    echo "[brain hook] building the viewer (web/ changed)"
+    (cd "$root" && pnpm -s web:build >/dev/null 2>&1) || echo "[brain hook] viewer build failed: run pnpm web:build"
+  else
+    echo "[brain hook] the viewer is not built: pnpm install, then pnpm web:build"
+  fi
+fi
 node "$root/bin/brain.mjs" sync --commit 2>&1 | sed 's/^/[brain hook] /'
 exit 0

@@ -16,7 +16,10 @@ this skill.
   synonyms when nothing fits.
 - This repo's own note: `brain search <repo or project name>`, then `projects/<slug>/README.md` (decisions, where
   things live, how the owner works on it).
-- Live data (issues, deploys, accounts) is not in notes: the brain's `sources.md` says which CLI reads it.
+- Live data (issues, deploys, accounts) is not in notes: the brain's `sources.md` says which CLI reads it. A tool
+  not listed there: its official CLI, installed once the owner checked it (package, publisher, docs), and their
+  login (the brain's brain-connect skill); never hunt a key in the vault or files to call its API by hand; then add
+  it to `sources.md`.
 
 ## Save something
 

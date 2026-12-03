@@ -32,11 +32,9 @@ Short rounds of 3-4 questions, in the owner's language; skip what the notes alre
 - Code: `brain projects --local` lists the clones under the usual code folders. Others elsewhere: ask, and record
   them for this machine in `~/.config/brain/config.json` (`{ "codeRoots": ["<dir>", ...] }`). For each clone, read
   its README and package manifest, then propose a project list; the owner picks what goes in.
-- CLIs: check which are installed (`command -v <cli>`, `where <cli>` on Windows): `gh`, `glab`, `git`, `bw`, `op`,
-  `wrangler`, `vercel`, `netlify`, `fly`, `gcloud`, `aws`, `az`, `docker`, `kubectl`, `stripe`, `supabase`,
-  `sentry-cli`, `tailscale`, `ssh`, and any the projects mention. Connect each one the brain-connect skill's way
-  (login by the owner, sources.md entry); list the ones waiting for a login. Tools the projects use without a CLI
-  installed: offer to connect them too.
+- Tools: the services the projects use (their remotes, deploy and CI configs, scripts, dependencies) and the ones
+  the owner names when asked (hosting, DNS, vault, trackers). Connect each one the brain-connect skill's way (its
+  official CLI checked by the owner, their login, a sources.md entry); list the ones waiting for a login.
 
 ## 4. Write
 

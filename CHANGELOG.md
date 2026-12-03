@@ -3,6 +3,17 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.13.1
+
+- Shortest path: a tool not in `sources.md` gets its official CLI, installed once the owner checked it (package,
+  publisher, docs), and the owner's login (brain-connect),
+  never a key hunted in the vault or files to call its API by hand; a task that took a detour records the direct way
+  at once (`sources.md`, the project's note). In AGENTS.md and in the `brain` skill other projects use.
+- brain-connect and brain-setup no longer list CLIs (such a list ages: Cloudflare's is now `cf`, not `wrangler`):
+  the official CLI is found in the vendor's docs at the time. An access check must fail when logged out (some
+  status commands exit 0: then a small read). A `cloudflare` section in sources.md on a global wrangler: move it
+  to `cf` (`npm i -g cf`, `cf auth login`, check `cf zones list`).
+
 ## 0.13.0
 
 - Tidying costs fewer tokens: `brain garden --plan` lists the work (inbox, notes saved since the last tidying, lint,

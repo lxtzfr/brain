@@ -12,6 +12,8 @@ here follows these rules; the owner's own rules, below this block, come first wh
 - Search matches words, not meaning: search in the notes' language (the owner's, whatever the conversation's), and
   when nothing fits, again with synonyms or broader words before concluding the brain does not know.
 - Live data stays in its app: `sources.md` says which CLI reads what. Run it there; never copy its output into a note.
+- A tool not in `sources.md` (Cloudflare, Vercel...): its official CLI, installed once the owner checked it, and
+  their login (brain-connect); never dig a key out of the vault or files to call its API by hand.
 
 ## Layout
 
@@ -41,8 +43,10 @@ here follows these rules; the owner's own rules, below this block, come first wh
 - `.claude/skills/<name>/SKILL.md`: load the one whose description matches the task before acting (agents without
   skill support: read it).
 - `brain-*` skills are managed by `brain update`: never edit them. The owner's skills have no `brain-` prefix.
-- At the end of a task, when a repeated request, a procedure that worked or a correction deserves a skill or a rule,
-  propose it in one line (`brain-skill`). Durable facts the owner states: save them at once, no need to ask
+- Always the shortest path, and shorter next time: a task that took a detour (a tool missing, a wrong first try, a
+  command found by trial) records the direct way at once where the next session looks (`sources.md`, the project's
+  note), no need to ask. A repeated request, a procedure or a correction worth a skill or a rule: propose it in one
+  line (`brain-skill`). Durable facts the owner states: save them at once, no need to ask
   (`brain-capture`).
 - When the brain itself got in the way (a `brain` command failed or misled, a rule or `brain-*` skill was unclear, the
   owner corrected how the brain works): `brain feedback "<what happened, what would have helped>"`, in English, with

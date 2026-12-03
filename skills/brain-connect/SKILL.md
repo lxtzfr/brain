@@ -15,21 +15,22 @@ The brain never copies a tool's data: it records how to read it. `sources.md` is
 
 ## 2. The CLI
 
-- Prefer the tool's **official** CLI (its docs say so): `gh`, `glab`, `wrangler` (Cloudflare), `vercel`, `netlify`,
-  `fly`, `supabase`, `stripe`, `sentry-cli`, `gcloud`, `aws`, `az`, `doctl`, `hcloud`, `bw` (Bitwarden), `op`
-  (1Password), `docker`, `kubectl`. A well-maintained community CLI only when there is no official one, named as such.
-- Not installed: install it with its documented method for this OS (`npm i -g`, `brew`, `winget`, `scoop`, the
-  vendor's installer), then check `<cli> --version`.
+- The tool's **official** CLI, as its docs name it today (a web search, never memory: vendors replace their CLIs),
+  published by the vendor itself (npm maintainers, its GitHub org). A well-maintained community CLI only when there
+  is no official one, named as such.
+- Not installed: the owner checks it first. Show them the package, who publishes it (npm maintainers, the
+  vendor's GitHub org) and the vendor's docs page naming it, with the install command for this OS (`npm i -g`,
+  `brew`, `winget`, `scoop`, the vendor's installer). Install on their yes, then check `<cli> --version`.
 - No CLI at all, but an API: step 5.
 
 ## 3. Log in: the owner does it
 
-- Never ask for, type or store a password or token. The owner runs the CLI's own login (`gh auth login`,
-  `wrangler login`, `bw login`), in their terminal or in the session with `! <command>`; its credentials stay in
-  the CLI's store.
+- Never ask for, type or store a password or token. The owner runs the CLI's own login (`gh auth login` or its
+  equivalent), in their terminal or in the session with `! <command>`; its credentials stay in the CLI's store.
 - A tool that only takes a token: it goes in the owner's vault (Bitwarden, 1Password...), named the way their vault
   already names items; the CLI reads it from an environment variable or the vault command at run time.
-- Then the access check, read-only (`gh auth status`, `wrangler whoami`, `bw status`, `vercel whoami`).
+- Then the access check, read-only (`gh auth status`). It must fail when logged out: try it before recording it.
+  Some status commands exit 0 logged out: then a small read that needs the login (list the account's projects).
 
 ## 4. Record it in sources.md
 
@@ -37,12 +38,12 @@ Find the read commands the owner will need (`<cli> --help`, `<cli> <group> --hel
 before writing them. Then one section, kept short:
 
 ```markdown
-## cloudflare
-cli: wrangler
-check: wrangler whoami
-read: wrangler deployments list, wrangler d1 list, wrangler kv namespace list, wrangler tail <worker>
-write (ask first): wrangler deploy, wrangler secret put <name>, wrangler d1 execute <db> --command
-account: <the account or org the owner uses>
+## <tool>
+cli: <command> (how it is installed; login: <its login command>)
+check: <read-only command that fails when logged out>
+read: <commands run freely, with their placeholders>
+write (ask first): <commands that change, deploy, delete, pay or send>
+account: <the account or org the owner uses; several: which one when>
 secret: <vault item holding a token, when the CLI needs one; never the token>
 ```
 

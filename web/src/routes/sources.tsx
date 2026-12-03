@@ -33,7 +33,7 @@ function SourcesPage() {
       }
     >
       {list.length === 0 ? (
-        <Empty>{sources.isLoading ? 'Loading…' : 'No tool connected yet: ask a session to connect one (gh, wrangler, bw…).'}</Empty>
+        <Empty>{sources.isLoading ? 'Loading…' : 'No tool connected yet: ask a session to connect one (gh, cf, bw…).'}</Empty>
       ) : (
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
           {list.map((s) => (

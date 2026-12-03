@@ -9,6 +9,7 @@ teach an agent (Claude Code, Codex, Gemini CLI, Cursor...) to search it, fill it
   each prompt; skills load only when a request matches them.
 - **Tidies itself**: agents save what you tell them without asking, and a background agent files, merges and
   prunes it when it is due.
+- **No secrets**: `brain lint` and a pre-commit hook refuse tokens, keys and passwords; notes name the vault item.
 - **Yours**: plain files in a git repository you push wherever you want, or nowhere.
 
 ## Install
@@ -41,7 +42,7 @@ on your machine.
 | `brain search <words>` | notes ranked by path, title, tags, summary, body (`--json`, `--limit n`) |
 | `brain capture <text>` | append to today's inbox, filed later by an agent |
 | `brain index` | regenerate `_index.md` |
-| `brain lint` | missing frontmatter, broken links, duplicate titles |
+| `brain lint` | possible secrets, missing frontmatter, broken links, duplicate titles |
 | `brain status` | inbox items, lint problems, days since the last tidying, whether it is due |
 | `brain garden --done` | record a tidying (the `brain-garden` skill's last step) |
 

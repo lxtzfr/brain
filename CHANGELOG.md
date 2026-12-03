@@ -3,6 +3,12 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.4.0
+
+- Secrets: `brain lint` reports a possible secret (tokens, API keys, private keys, URL passwords, assigned
+  passwords) as an error, never showing it; a pre-commit hook in the brain (`brain secrets --staged`, installed by
+  sync, per machine) refuses a commit that adds one. Remove the value and name the vault item instead.
+
 ## 0.3.0
 
 - `brain sync --commit` / `brain update --commit`: commit the managed files that changed, and only them (the

@@ -3,6 +3,13 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.3.0
+
+- `brain sync --commit` / `brain update --commit`: commit the managed files that changed, and only them (the
+  owner's work in progress stays out). Session-start updates use it.
+- For brain developers: `pnpm setup:hooks` in the clone makes every commit, amend, pull, rebase or branch switch
+  sync the developer's brain from the clone and commit it there.
+
 ## 0.2.0
 
 - `brain-garden` skill: tidies the brain (files the inbox, reviews recent saves, merges, splits, links, commits).

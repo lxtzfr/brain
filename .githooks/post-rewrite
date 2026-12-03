@@ -1,0 +1,4 @@
+#!/bin/sh
+# Rebases only: an amend already ran post-commit.
+[ "$1" = "rebase" ] && exec "$(git rev-parse --show-toplevel)/.githooks/sync-brain"
+exit 0

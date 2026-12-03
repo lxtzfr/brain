@@ -95,7 +95,7 @@ test('sync: refuses a CLI older than the brain, tells a lagging brain to sync', 
   sync(home)
   markGardened(home)
   writeManifest(home, { brain: '0.1.0', files: {} })
-  assert.match(await sessionHint({ cwd: home }, { checkUpdate: false }), /^\[brain\] this brain is at 0\.1\.0, the CLI at .*run `brain sync`/)
+  assert.match(await sessionHint({ cwd: home }, { checkUpdate: false }), /^\[brain\] this brain is at 0\.1\.0, the CLI at .*run `brain sync --commit`/)
   writeManifest(home, { brain: '999.0.0', files: {} })
   assert.throws(() => sync(home), /this brain is at 999\.0\.0/)
 })

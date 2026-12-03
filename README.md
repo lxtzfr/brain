@@ -37,6 +37,7 @@ on your machine.
 | `brain update [--force]` | update the CLI, then the brain's managed files, and print the changelog |
 | `brain update --check` | whether a newer version is published |
 | `brain sync [--force]` | update the managed files from the installed CLI |
+| `… --commit` | with `update` or `sync`: commit the managed files that changed in the brain, and only them |
 | `brain search <words>` | notes ranked by path, title, tags, summary, body (`--json`, `--limit n`) |
 | `brain capture <text>` | append to today's inbox, filed later by an agent |
 | `brain index` | regenerate `_index.md` |
@@ -72,7 +73,8 @@ sync` refuses until `brain update` brings the CLI up.
 
 ## Contributing
 
-`pnpm test`, `pnpm check:leaks`; `pnpm link --global` makes `brain` run your clone. Rules: [`CLAUDE.md`](CLAUDE.md).
+`pnpm test`, `pnpm check:leaks`; `pnpm link --global` makes `brain` run your clone, and `pnpm setup:hooks` syncs your
+brain from it on every commit. Rules: [`CLAUDE.md`](CLAUDE.md).
 
 ## License
 

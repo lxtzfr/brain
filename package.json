@@ -1,6 +1,6 @@
 {
   "name": "@lxtzfr/brain",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A personal memory any LLM can read: Markdown notes, skills, and a CLI to search, index and keep it tidy.",
   "type": "module",
   "license": "MIT",
@@ -20,7 +20,8 @@
   "packageManager": "pnpm@10.33.2",
   "scripts": {
     "test": "node --test",
-    "check:leaks": "node scripts/check-leaks.mjs"
+    "check:leaks": "node scripts/check-leaks.mjs",
+    "setup:hooks": "git config core.hooksPath .githooks"
   },
   "repository": "github:lxtzfr/brain",
   "author": "Alexandre Wurtz"

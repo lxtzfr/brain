@@ -37,6 +37,9 @@ keeps in sync. Public repo: generic, for anyone.
 
 - `pnpm test`, `pnpm check:leaks`.
 - `pnpm link --global`: `brain` on this machine runs this clone (`brain update` then syncs from it, never npm).
+- `pnpm setup:hooks` (once per clone): every commit, amend, pull, rebase or branch switch here runs
+  `brain sync --commit` on your brain (`$BRAIN_HOME`, else `~/brain`): it always runs what is committed here.
+  A commit that changes what a brain gets still bumps the version (the changelog is printed then).
 
 ## Task index
 

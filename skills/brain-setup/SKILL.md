@@ -30,8 +30,9 @@ Short rounds of 3-4 questions, in the owner's language; skip what the notes alre
   manifest and `git remote -v`, then propose a project list; the owner picks what goes in.
 - CLIs: check which are installed (`command -v <cli>`, `where <cli>` on Windows): `gh`, `glab`, `git`, `bw`, `op`,
   `wrangler`, `vercel`, `netlify`, `fly`, `gcloud`, `aws`, `az`, `docker`, `kubectl`, `stripe`, `supabase`,
-  `sentry-cli`, `tailscale`, `ssh`, and any the projects mention. For each one, run its read-only access check
-  (`gh auth status`, `wrangler whoami`, `bw status`...). Never log in for the owner: list the ones waiting for a login.
+  `sentry-cli`, `tailscale`, `ssh`, and any the projects mention. Connect each one the brain-connect skill's way
+  (login by the owner, sources.md entry); list the ones waiting for a login. Tools the projects use without a CLI
+  installed: offer to connect them too.
 
 ## 4. Write
 
@@ -60,7 +61,7 @@ Short rounds of 3-4 questions, in the owner's language; skip what the notes alre
   - YYYY-MM-DD: <decision>, because <why> (rejected: <option>)
   ```
 
-- `sources.md`: one section per CLI found (cli, check, read, write (ask first)), credentials never.
+- `sources.md`: written by the brain-connect steps above; `brain sources --check` passes.
 
 ## 5. Finish
 

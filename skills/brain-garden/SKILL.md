@@ -24,7 +24,8 @@ owner's judgement (step 6), all at once, at the end. In a background agent when 
    - facts copied from a live source (`sources.md` reads it): replace them with the pointer.
 5. **Lint**: fix every error, and the warnings worth it (summaries first: search and the index rely on them).
 6. **Flag, don't decide**: projects `status: active` with no update in 90 days, contradictions between notes, people
-   or projects with no note that the notes keep mentioning. Each becomes one question for the owner.
+   or projects with no note that the notes keep mentioning, tools whose `brain sources --check` says `LOGIN` or
+   `MISSING`. Each becomes one question (or the command the owner must run) for the owner.
 7. **Close**: `brain index`, `brain lint` (no errors), `brain garden --done`, then commit your paths:
    `garden: <what changed, in a few words>`, then `brain backup` (pushes it).
 8. **Report** in a few lines: what was filed, merged, removed and split, then the questions from step 6.

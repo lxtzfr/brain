@@ -3,6 +3,15 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.6.0
+
+- `brain-connect` skill: connects a tool through its official CLI (installs it, the owner logs in, the read and
+  write commands go in `sources.md`); a tool without a CLI gets a small Node CLI in `tools/`, its token read from the
+  vault at run time. `brain-setup` connects the CLIs it finds this way; `brain-garden` reports tools logged out.
+- `brain sources [--check]`: the tools in `sources.md`, and each one's access check run in parallel (ok, login needed,
+  CLI missing).
+- Notes and `sources.md` written with Windows line endings (CRLF) are read correctly.
+
 ## 0.5.0
 
 - Autosave: after each reply in a brain session (Claude Code `Stop` hook), every change is committed

@@ -24,4 +24,4 @@ description: Save something into the brain - a fact, idea, decision, todo, prefe
 8. Confirm in one line: what was saved, and where.
 
 When the owner states something durable in passing (a preference, a decision, a new project) without asking to save
-it, propose it in one line at the end of the reply; save it only on their go.
+it, save it right away, no need to ask, and say so in one line at the end of the reply (what, where). Never a secret.

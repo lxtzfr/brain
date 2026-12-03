@@ -36,4 +36,4 @@ here follows these rules; the owner's own rules, below this block, come first wh
   skill support: read it).
 - `brain-*` skills are managed by `brain update`: never edit them. The owner's skills have no `brain-` prefix.
 - At the end of a task, when a repeated request, a procedure that worked or a correction deserves a skill or a rule,
-  propose it in one line (`brain-skill`). Durable facts the owner states: propose to save them (`brain-capture`).
+  propose it in one line (`brain-skill`). Durable facts the owner states: save them at once, no need to ask (`brain-capture`).

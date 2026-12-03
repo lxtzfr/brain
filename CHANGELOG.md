@@ -3,6 +3,14 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.12.0
+
+- Windows: a tray icon (the brain logo) while the daemon runs (synced, running or failed at a glance; click to open the viewer; run a
+  job now or stop the daemon from its menu; a notification when a job fails or the tidying is done). `"tray": false`
+  in ~/.config/brain/config.json turns it off.
+- To the agent running this update: tell the owner in one line that the brain now has a tray icon, under the `^` of
+  the taskbar until they drag it out.
+
 ## 0.11.1
 
 - Windows: the daemon no longer flashes a terminal window each time it runs git (every 15 minutes) or checks a tool.

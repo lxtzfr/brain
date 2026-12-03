@@ -13,7 +13,8 @@ teach an agent (Claude Code, Codex, Gemini CLI, Cursor...) to search it, fill it
 - **Saves itself**: after each reply, changes are committed and pushed to your (private) remote; a session starts
   by pulling what another machine pushed. Opt out in `.brain/config.json` (`autoSave`, `autoPush`).
 - **A viewer and a daemon**: `brain web` opens your notes, their links graph, search, projects and tools in the
-  browser; the same daemon pulls and saves every 15 minutes and tidies at night when it is due.
+  browser; the same daemon pulls and saves every 15 minutes, tidies at night when it is due, and shows a tray icon
+  on Windows.
 - **Yours**: plain files in a git repository you push wherever you want, or nowhere.
 
 ## Install
@@ -109,6 +110,11 @@ The daemon also runs, per machine (`schedule` in `~/.config/brain/config.json`, 
 Only one machine tidies a night (a lock in `.brain/state.json`, pushed first). `brain daemon autostart on` starts the
 daemon at login (Startup folder on Windows, LaunchAgent on macOS, systemd user service on Linux); `brain update`
 restarts it on the new version. Its port: `BRAIN_PORT`, or `port` in the same config file.
+
+On Windows the daemon shows a tray icon: its state (synced, running, failed), a click opens the viewer, the menu runs
+a job now or stops the daemon, and a notification says when a job fails or the tidying is done. Windows 11 first
+puts it under the `^` of the taskbar: drag it out to keep it in sight. `"tray": false` in the same config file turns
+it off.
 
 ## From any project
 

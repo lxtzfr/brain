@@ -26,8 +26,9 @@ Short rounds of 3-4 questions, in the owner's language; skip what the notes alre
 
 ## 3. Scan, with their go
 
-- Code: ask for the folders holding their repos (`~/Git`, `~/code`...). For each repo, read its README and package
-  manifest and `git remote -v`, then propose a project list; the owner picks what goes in.
+- Code: `brain projects --local` lists the clones under the usual code folders. Others elsewhere: ask, and record
+  them for this machine in `~/.config/brain/config.json` (`{ "codeRoots": ["<dir>", ...] }`). For each clone, read
+  its README and package manifest, then propose a project list; the owner picks what goes in.
 - CLIs: check which are installed (`command -v <cli>`, `where <cli>` on Windows): `gh`, `glab`, `git`, `bw`, `op`,
   `wrangler`, `vercel`, `netlify`, `fly`, `gcloud`, `aws`, `az`, `docker`, `kubectl`, `stripe`, `supabase`,
   `sentry-cli`, `tailscale`, `ssh`, and any the projects mention. Connect each one the brain-connect skill's way
@@ -47,14 +48,14 @@ Short rounds of 3-4 questions, in the owner's language; skip what the notes alre
   status: active
   tags: [<stack>, <domain>]
   updated: YYYY-MM-DD
-  source: <repo URL or local path>
+  repo: <clone URL, as `git remote get-url origin` gives it>
   ---
   # <Name>
 
   <What and why, 2-3 lines.>
 
   ## Where
-  - Code: <repo URL>, cloned at <path>. Work on it through an agent started there (reads its CLAUDE.md/AGENTS.md).
+  - Code: the repo above (`brain projects` finds its clone on each machine); worked on through brain-projects.
   - Tasks, deploys, monitoring: <tool + the sources.md entry that reads it>
 
   ## Decisions

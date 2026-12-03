@@ -48,6 +48,7 @@ on your machine.
 | `brain lint` | possible secrets, missing frontmatter, broken links, duplicate titles |
 | `brain status` | inbox items, lint problems, last tidying, unsaved files, commits to push or pull |
 | `brain sources [--check]` | the tools in `sources.md`; `--check` runs their access checks |
+| `brain projects [--local]` | project notes and where each one's clone is on this machine |
 | `brain backup [--no-push]` | commit every change (secrets refused) and push; the Stop hook runs it after each reply |
 | `brain garden --done` | record a tidying (the `brain-garden` skill's last step) |
 
@@ -65,8 +66,8 @@ on your machine.
 ```
 
 Skills shipped: `brain-setup` (interview, projects, CLIs), `brain-capture` (file something in the right note),
-`brain-connect` (reach a tool through its CLI, or a small one when it has none), `brain-skill` (turn a workflow into
-your own skill), `brain-garden` (file the inbox, review recent saves, merge,
+`brain-connect` (reach a tool through its CLI, or a small one when it has none), `brain-projects` (hand work on a repo to an agent
+or a session started there, bring decisions back), `brain-skill` (turn a workflow into your own skill), `brain-garden` (file the inbox, review recent saves, merge,
 split, link, commit). Tidying runs by itself: when a session starts and the inbox holds 10 items or the last
 tidying is a week old, the agent runs `brain-garden` in the background. Your own skills have no `brain-` prefix: `brain update` never
 touches them, nor anything outside the managed files. A managed skill you edit is kept as is (`--force` overwrites).

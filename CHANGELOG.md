@@ -3,6 +3,16 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.8.0
+
+- `brain-projects` skill: work on a project from the brain by handing it to an agent (questions, reviews, small
+  changes) or to a session started in the repo with `claude -p` (its own hooks, skills and permissions), one per repo
+  in parallel; inside a repo its rules win; decisions come back into the project's note.
+- `brain projects [--local]`: each project note with its clone on this machine, matched by the note's `repo:` URL
+  (any form: ssh, https, scp-like); `--local` lists every clone under the code roots (`codeRoots` in
+  `~/.config/brain/config.json`, else the usual folders).
+- Project notes carry `repo:` (the clone URL) instead of a machine path: `brain-setup` writes it.
+
 ## 0.7.0
 
 - The brain from any project: a user-level `brain` skill (`~/.claude/skills/brain`, installed by `brain sync`) lets

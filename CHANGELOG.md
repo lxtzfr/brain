@@ -3,6 +3,15 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.7.0
+
+- The brain from any project: a user-level `brain` skill (`~/.claude/skills/brain`, installed by `brain sync`) lets
+  any session search the brain and save to it. A `brain` skill of the owner's own is never touched; opt out with
+  `{ "globalSkill": false }` in `.brain/config.json`.
+- The machine remembers its brain (`brain init` / `sync`), so `brain` commands work from any folder; `brain home`
+  prints where it is.
+- `brain capture` saves and pushes at once (no brain session needed behind it), and refuses a possible secret.
+
 ## 0.6.0
 
 - `brain-connect` skill: connects a tool through its official CLI (installs it, the owner logs in, the read and

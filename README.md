@@ -42,7 +42,8 @@ on your machine.
 | `brain sync [--force]` | update the managed files from the installed CLI |
 | `… --commit` | with `update` or `sync`: commit the managed files that changed in the brain, and only them |
 | `brain search <words>` | notes ranked by path, title, tags, summary, body (`--json`, `--limit n`) |
-| `brain capture <text>` | append to today's inbox, filed later by an agent |
+| `brain home` | the brain's path, from any folder |
+| `brain capture <text>` | append to today's inbox, saved and pushed at once, filed later by an agent |
 | `brain index` | regenerate `_index.md` |
 | `brain lint` | possible secrets, missing frontmatter, broken links, duplicate titles |
 | `brain status` | inbox items, lint problems, last tidying, unsaved files, commits to push or pull |
@@ -69,6 +70,12 @@ your own skill), `brain-garden` (file the inbox, review recent saves, merge,
 split, link, commit). Tidying runs by itself: when a session starts and the inbox holds 10 items or the last
 tidying is a week old, the agent runs `brain-garden` in the background. Your own skills have no `brain-` prefix: `brain update` never
 touches them, nor anything outside the managed files. A managed skill you edit is kept as is (`--force` overwrites).
+
+## From any project
+
+`brain sync` installs one small user-level skill, `brain` (`~/.claude/skills/brain`): a session in any repo can
+search your brain (`brain search`) and save to it (`brain capture`), at the cost of one skill description in its
+context. Turn it off with `{ "globalSkill": false }` in `.brain/config.json`.
 
 ## Updates
 

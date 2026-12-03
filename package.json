@@ -1,6 +1,6 @@
 {
   "name": "@lxtzfr/brain",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "description": "A personal memory any LLM can read: Markdown notes, skills, and a CLI to search, index and keep it tidy.",
   "type": "module",
   "license": "MIT",

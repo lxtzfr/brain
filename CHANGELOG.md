@@ -3,6 +3,10 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.13.2
+
+- Viewer: clicking a note in the graph opens it again (a drag still only moves the graph).
+
 ## 0.13.1
 
 - Shortest path: a tool not in `sources.md` gets its official CLI, installed once the owner checked it (package,

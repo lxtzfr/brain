@@ -72,7 +72,8 @@ export function GraphView({ graph, focus, height, highlight = null, hidden, labe
   const [hover, setHover] = useState<string | null>(null)
   const [view, setView] = useState({ x: 0, y: 0, k: 1 })
   const { ref, ...size } = useElementSize<HTMLDivElement>()
-  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null)
+  // `note`: the node pressed. The SVG captures the pointer to drag, so the click never reaches the node itself.
+  const drag = useRef<{ x: number; y: number; moved: boolean; note: string | null } | null>(null)
 
   const xs = data.nodes.map((n) => n.x ?? 0)
   const ys = data.nodes.map((n) => n.y ?? 0)
@@ -98,8 +99,14 @@ export function GraphView({ graph, focus, height, highlight = null, hidden, labe
 
   const onWheel = (e: WheelEvent) => setView((v) => ({ ...v, k: Math.min(5, Math.max(0.4, v.k * (e.deltaY < 0 ? 1.12 : 0.89))) }))
   const onDown = (e: PointerEvent) => {
-    drag.current = { x: e.clientX, y: e.clientY, moved: false }
+    const note = (e.target as Element).closest('[data-note]')?.getAttribute('data-note') ?? null
+    drag.current = { x: e.clientX, y: e.clientY, moved: false, note }
     ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+  }
+  const onUp = () => {
+    const { moved = true, note = null } = drag.current ?? {}
+    drag.current = null
+    if (!moved && note) navigate({ to: noteHref(note) })
   }
   const onMove = (e: PointerEvent) => {
     if (!drag.current) return
@@ -120,7 +127,8 @@ export function GraphView({ graph, focus, height, highlight = null, hidden, labe
       onWheel={onWheel}
       onPointerDown={onDown}
       onPointerMove={onMove}
-      onPointerUp={() => setTimeout(() => (drag.current = null))}
+      onPointerUp={onUp}
+      onPointerCancel={() => (drag.current = null)}
       onDoubleClick={() => setView({ x: 0, y: 0, k: 1 })}
     >
       {/* The layout is centred on 0,0: scaling there zooms around the middle of the graph. */}
@@ -147,12 +155,12 @@ export function GraphView({ graph, focus, height, highlight = null, hidden, labe
           return (
             <g
               key={n.id}
+              data-note={n.id}
               transform={`translate(${n.x} ${n.y})`}
               opacity={lit(n.id) ? 1 : 0.18}
               style={{ cursor: 'pointer', transition: 'opacity 150ms' }}
               onPointerEnter={() => setHover(n.id)}
               onPointerLeave={() => setHover(null)}
-              onClick={() => !drag.current?.moved && navigate({ to: noteHref(n.id) })}
             >
               {(n.id === focus || n.id === hover) && <circle r={r + 5} fill={color} opacity={0.22} />}
               <circle r={r} fill={color} stroke={dark ? '#0c0d0f' : '#fff'} strokeWidth={1.5} />

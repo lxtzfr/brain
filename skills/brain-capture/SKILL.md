@@ -7,7 +7,8 @@ description: Save something into the brain - a fact, idea, decision, todo, prefe
 
 1. What is it? A fact about the owner (`me/`), a project update or decision (`projects/<slug>/README.md`), a person
    (`people/<slug>.md`), an idea or topic (`notes/<topic>.md`), a todo (the project's tracker when it has one, its
-   note otherwise).
+   note otherwise, `notes/todo.md` for the owner's own: `- [ ] <text> due:YYYY-MM-DD`, the date absolute and
+   optional; the viewer's Todos page reads that format).
 2. Refuse secrets: a password, token or key is never written, not even partly. Offer to name the vault item instead.
 3. Live data (an issue's status, a version, a balance) is not copied: write where it lives and the command that
    reads it (`sources.md`).

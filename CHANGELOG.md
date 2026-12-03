@@ -3,6 +3,14 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.14.0
+
+- Todos: a todo is `- [ ] <text> due:YYYY-MM-DD` (date optional) in its project's tracker or note, else
+  `notes/todo.md` (AGENTS.md, brain-capture). The viewer's new Todos page lists every checkbox line of the notes
+  (not the inbox), late, today, coming then undated, to check off, delete or add; each change is committed.
+  BREAKING: todos already written with another date format (`deadline 2026-12-04`, `(due Friday)`): rewrite them
+  as `due:YYYY-MM-DD`, an absolute date.
+
 ## 0.13.2
 
 - Viewer: clicking a note in the graph opens it again (a drag still only moves the graph).

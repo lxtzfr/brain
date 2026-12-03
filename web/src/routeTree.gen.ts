@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as GraphRouteImport } from './routes/graph'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SourcesRouteImport } from './routes/sources'
+import { Route as TodosRouteImport } from './routes/todos'
 import { Route as NotesIndexRouteImport } from './routes/notes.index'
 import { Route as NotesSplatRouteImport } from './routes/notes.$'
 
@@ -36,6 +37,11 @@ const SourcesRoute = SourcesRouteImport.update({
   path: '/sources',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TodosRoute = TodosRouteImport.update({
+  id: '/todos',
+  path: '/todos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NotesIndexRoute = NotesIndexRouteImport.update({
   id: '/notes/',
   path: '/notes/',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/graph': typeof GraphRoute
   '/projects': typeof ProjectsRoute
   '/sources': typeof SourcesRoute
+  '/todos': typeof TodosRoute
   '/notes/$': typeof NotesSplatRoute
   '/notes/': typeof NotesIndexRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/graph': typeof GraphRoute
   '/projects': typeof ProjectsRoute
   '/sources': typeof SourcesRoute
+  '/todos': typeof TodosRoute
   '/notes/$': typeof NotesSplatRoute
   '/notes': typeof NotesIndexRoute
 }
@@ -69,20 +77,30 @@ export interface FileRoutesById {
   '/graph': typeof GraphRoute
   '/projects': typeof ProjectsRoute
   '/sources': typeof SourcesRoute
+  '/todos': typeof TodosRoute
   '/notes/$': typeof NotesSplatRoute
   '/notes/': typeof NotesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/graph' | '/projects' | '/sources' | '/notes/$' | '/notes/'
+  fullPaths:
+    | '/'
+    | '/graph'
+    | '/projects'
+    | '/sources'
+    | '/todos'
+    | '/notes/$'
+    | '/notes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/graph' | '/projects' | '/sources' | '/notes/$' | '/notes'
+  to:
+    '/' | '/graph' | '/projects' | '/sources' | '/todos' | '/notes/$' | '/notes'
   id:
     | '__root__'
     | '/'
     | '/graph'
     | '/projects'
     | '/sources'
+    | '/todos'
     | '/notes/$'
     | '/notes/'
   fileRoutesById: FileRoutesById
@@ -92,6 +110,7 @@ export interface RootRouteChildren {
   GraphRoute: typeof GraphRoute
   ProjectsRoute: typeof ProjectsRoute
   SourcesRoute: typeof SourcesRoute
+  TodosRoute: typeof TodosRoute
   NotesSplatRoute: typeof NotesSplatRoute
   NotesIndexRoute: typeof NotesIndexRoute
 }
@@ -126,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/todos': {
+      id: '/todos'
+      path: '/todos'
+      fullPath: '/todos'
+      preLoaderRoute: typeof TodosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/notes/': {
       id: '/notes/'
       path: '/notes'
@@ -148,6 +174,7 @@ const rootRouteChildren: RootRouteChildren = {
   GraphRoute: GraphRoute,
   ProjectsRoute: ProjectsRoute,
   SourcesRoute: SourcesRoute,
+  TodosRoute: TodosRoute,
   NotesSplatRoute: NotesSplatRoute,
   NotesIndexRoute: NotesIndexRoute,
 }

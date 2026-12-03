@@ -1,6 +1,6 @@
 import { ActionIcon, Box, Collapse, Group, Kbd, ScrollArea, Text, Tooltip, UnstyledButton, useMantineColorScheme } from '@mantine/core'
 import { useLocalStorage } from '@mantine/hooks'
-import { IconAffiliate, IconBrain, IconChevronRight, IconFolders, IconHome, IconListSearch, IconMoonStars, IconPlugConnected, IconSearch, IconSun } from '@tabler/icons-react'
+import { IconAffiliate, IconBrain, IconChecklist, IconChevronRight, IconFolders, IconHome, IconListSearch, IconMoonStars, IconPlugConnected, IconSearch, IconSun } from '@tabler/icons-react'
 import { Link, useLocation } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { ago, groupColor, groupOf, noteHref, noteTree, useHydrated, useNotes, useNow, useOverview, type NoteItem, type TreeFolder } from '../api'
@@ -9,6 +9,7 @@ import classes from './Sidebar.module.css'
 
 const PAGES = [
   { to: '/', label: 'Home', icon: IconHome },
+  { to: '/todos', label: 'Todos', icon: IconChecklist },
   { to: '/notes', label: 'All notes', icon: IconListSearch },
   { to: '/graph', label: 'Graph', icon: IconAffiliate },
   { to: '/projects', label: 'Projects', icon: IconFolders },

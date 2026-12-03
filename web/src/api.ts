@@ -82,6 +82,14 @@ export interface SourceCheck {
   state: 'ok' | 'login' | 'missing' | 'unchecked'
   detail?: string
 }
+export interface Todo {
+  rel: string
+  line: number
+  raw: string
+  text: string
+  due: string | null
+  done: boolean
+}
 export interface Commit {
   id: string
   at: number
@@ -109,6 +117,7 @@ export const useGraph = () => useQuery(get<Graph>(['graph'], '/api/graph'))
 export const useLint = () => useQuery(get<Issue[]>(['lint'], '/api/lint'))
 export const useProjects = () => useQuery(get<Project[]>(['projects'], '/api/projects'))
 export const useSources = () => useQuery(get<Source[]>(['sources'], '/api/sources'))
+export const useTodos = () => useQuery(get<Todo[]>(['todos'], '/api/todos'))
 export const useActivity = () => useQuery(get<Commit[]>(['activity'], '/api/activity?limit=40'))
 export const useJobLog = (id: string | null) => useQuery({ ...get<{ text: string }>(['job-log', id], `/api/jobs/log?id=${id}`, id !== null), refetchInterval: 2000 })
 
@@ -122,6 +131,32 @@ export function useCapture() {
       notifications.show({ color: warning ? 'yellow' : 'teal', title: warning ? 'Captured, not committed' : 'Captured', message: warning ?? `In ${rel}, filed at the next tidying.` })
       client.invalidateQueries()
     },
+    onError: fail,
+  })
+}
+
+type Saved = { rel: string; warning: string | null }
+const savedOrWarn = ({ warning }: Saved) => warning && notifications.show({ color: 'yellow', title: 'Saved, not committed', message: warning })
+
+export function useAddTodo() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (todo: { text: string; due: string | null }) => call<Saved>('/api/todos/add', todo),
+    onSuccess: (saved) => {
+      savedOrWarn(saved)
+      client.invalidateQueries()
+    },
+    onError: fail,
+  })
+}
+
+export function useUpdateTodo() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ todo, action }: { todo: Todo; action: 'check' | 'uncheck' | 'delete' }) => call<Saved>('/api/todos/update', { rel: todo.rel, line: todo.line, raw: todo.raw, action }),
+    onSuccess: savedOrWarn,
+    // A refused update (the note changed on disk) refetches too: the list shows the note as it is now.
+    onSettled: () => client.invalidateQueries(),
     onError: fail,
   })
 }

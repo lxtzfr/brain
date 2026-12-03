@@ -31,6 +31,7 @@ here follows these rules; the owner's own rules, below this block, come first wh
   `source` when the truth lives elsewhere. Written in the owner's language.
 - One subject per note; link with `[[slug]]`. Update the existing note rather than add one; merge duplicates.
 - A decision is dated, with its why and the options set aside.
+- A todo: `- [ ] <text> due:YYYY-MM-DD` (date optional), in its project's tracker or note, else `notes/todo.md`.
 - Never a secret (password, token, key, not even part of one): name the vault item that holds it.
 - Run `brain lint` after editing notes; `brain index` after adding, moving or removing one.
 - The brain saves itself: after each reply, every change is committed and pushed (`brain backup`). Never ask to

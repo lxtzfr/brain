@@ -3,6 +3,14 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.16.0
+
+- Chat with the brain from the phone: `brain daemon remote on` (or the switch on the viewer's home page) has the
+  daemon keep Claude Code's Remote Control running in the brain (`claude remote-control --name brain --spawn
+  worktree`), restarted when it exits. Off by default, per machine. `brain daemon status` and the home page show its
+  state and claude.ai/code link, and the fix when it cannot start (for "Workspace not trusted": run `claude` once in
+  the brain's folder and accept). Nothing to change in a brain's notes.
+
 ## 0.15.1
 
 - Two subjects in one note are split however short the note; never one file per decision or date (a decision

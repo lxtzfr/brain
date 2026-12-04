@@ -1,6 +1,6 @@
-import { ActionIcon, Anchor, Box, Group, Loader, Switch, Text, Tooltip } from '@mantine/core'
+import { ActionIcon, Anchor, Box, CopyButton, Group, Loader, Switch, Text, Tooltip } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { IconRefresh } from '@tabler/icons-react'
+import { IconCheck, IconCopy, IconExternalLink, IconRefresh } from '@tabler/icons-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ago, call, useNow } from '../api'
 import { Section } from './Page'
@@ -112,16 +112,29 @@ function RemoteDetail({ state, now }: { state: RemoteState | null; now: number }
   return (
     <>
       {state.url ? (
-        <Anchor href={state.url} target="_blank" rel="noreferrer" size="xs" style={{ wordBreak: 'break-all' }}>
-          {state.url}
-        </Anchor>
+        <Group gap={6} wrap="nowrap">
+          <Anchor href={state.url} target="_blank" rel="noreferrer" size="xs">
+            <Group gap={4} wrap="nowrap" component="span">
+              Open <IconExternalLink size={12} />
+            </Group>
+          </Anchor>
+          <CopyButton value={state.url} timeout={1500}>
+            {({ copied, copy }) => (
+              <Tooltip label={copied ? 'Copied' : 'Copy the link'}>
+                <ActionIcon variant="subtle" color={copied ? 'teal' : 'gray'} size="xs" onClick={copy} aria-label="Copy the Remote Control link">
+                  {copied ? <IconCheck size={12} /> : <IconCopy size={12} />}
+                </ActionIcon>
+              </Tooltip>
+            )}
+          </CopyButton>
+        </Group>
       ) : (
         <Text size="xs" className="muted">
           Waiting for its claude.ai/code link…
         </Text>
       )}
       <Text size="xs" c="dimmed">
-        PID {state.pid} · since {ago(state.since, now)}
+        Since {ago(state.since, now)}
         {state.restarts ? ` · ${state.restarts} restarts` : ''}
       </Text>
     </>

@@ -3,6 +3,11 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.17.1
+
+- The viewer's Remote Control panel shows "Open" and a copy button instead of the whole claude.ai/code link, and no
+  longer its PID. Nothing to change in a brain's notes.
+
 ## 0.17.0
 
 - Chat with the brain from the phone: `brain daemon remote on` (or the switch on the viewer's home page) has the

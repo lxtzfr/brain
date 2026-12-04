@@ -94,6 +94,15 @@ test('rewriteLinks and linkGraph on their own', () => {
   assert.deepEqual(linkGraph(home, notes).links, [{ source: 'notes/a.md', target: 'notes/b c.md' }])
 })
 
+test('a [[slug]] link finds a note of its own folder first, then anywhere', () => {
+  const resolve = linkResolver(home, ['projects/acme/README.md', 'projects/acme/viewer.md', 'projects/beta/README.md', 'projects/beta/viewer.md'])
+  const wiki = (target) => ({ kind: 'wiki', target })
+  assert.equal(resolve('projects/beta/README.md', wiki('viewer')), 'projects/beta/viewer.md')
+  assert.equal(resolve('projects/acme/viewer.md', wiki('viewer')), 'projects/acme/viewer.md')
+  assert.equal(resolve('notes/x.md', wiki('projects/beta/viewer')), 'projects/beta/viewer.md')
+  assert.equal(resolve('notes/x.md', wiki('beta')), 'projects/beta/README.md')
+})
+
 test('activity: the latest commits, newest first, with the notes they touched', async () => {
   const commit = (msg) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', msg], { cwd: home })
   execFileSync('git', ['add', 'notes'], { cwd: home })

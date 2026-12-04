@@ -59,8 +59,9 @@ Short rounds of 3-4 questions, in the owner's language; skip what the notes alre
   - Code: the repo above (`brain projects` finds its clone on each machine); worked on through brain-projects.
   - Tasks, deploys, monitoring: <tool + the sources.md entry that reads it>
 
-  ## Decisions
-  - YYYY-MM-DD: <decision>, because <why> (rejected: <option>)
+  ## Subjects
+  - [[<subject>]]: <one line> (one `projects/<slug>/<subject>.md` per subject, holding its dated decisions:
+    `- YYYY-MM-DD: <decision>, because <why> (rejected: <option>)`)
   ```
 
 - `sources.md`: written by the brain-connect steps above; `brain sources --check` passes.

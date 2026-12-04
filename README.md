@@ -68,7 +68,7 @@ on your machine.
 ├─ AGENTS.md          rules for every agent (a managed block, then yours); CLAUDE.md imports it
 ├─ sources.md         tools and CLIs, how to read them
 ├─ me/                you: profile, preferences
-├─ projects/<slug>/   one README.md per project: what, status, decisions, where things live
+├─ projects/<slug>/   README.md per project (what, status, where things live), one note per subject
 ├─ people/  notes/    everything else; notes/inbox/ for raw captures
 ├─ _index.md          generated
 └─ .claude/           skills (brain-* are managed) and hooks (prompt hints, session chores, autosave)

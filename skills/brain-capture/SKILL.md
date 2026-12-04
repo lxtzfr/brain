@@ -13,7 +13,9 @@ description: Save something into the brain - a fact, idea, decision, todo, prefe
 3. Live data (an issue's status, a version, a balance) is not copied: write where it lives and the command that
    reads it (`sources.md`).
 4. Find the note: `brain search <key words>`. One that covers the subject gets the update, in its own section, its
-   wording tightened if needed: never a second note on the same subject.
+   wording tightened if needed: never a second note on the same subject. A project's new subject (a feature, a
+   choice of tool, a release process) gets its own `projects/<slug>/<subject>.md`, linked from the README; a note
+   past 80 lines is split by subject.
 5. Write it:
    - a new note gets the frontmatter AGENTS.md lists, a `summary` that says what the note answers;
    - `updated:` set to today on every note touched;

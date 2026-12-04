@@ -3,6 +3,15 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.15.0
+
+- Smaller notes: one subject per note, under 80 lines (agents read a matching note whole). A project's README is its
+  hub (what, status, where, links); each subject gets `projects/<slug>/<subject>.md` with its state and dated
+  decisions. Tidying splits a note from 80 lines (was 200).
+- `[[slug]]` finds a note of the linking note's folder first: a project's subjects link each other by name.
+  BREAKING: a project README holding several subjects' decisions: split it into `projects/<slug>/<subject>.md` notes,
+  one per subject, linked from the README (or leave it to the next tidying).
+
 ## 0.14.1
 
 - The CLI now installs from GitHub releases (`brain.tgz`, built by CI with the viewer inside) instead of the

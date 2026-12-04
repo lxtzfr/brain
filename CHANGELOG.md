@@ -3,6 +3,14 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.19.0
+
+- The daemon is driven like every other local daemon: every `brain daemon` command (and `brain web`) first restarts a
+  daemon running older code, `brain daemon status` exits 3 when the daemon is stopped (it used to exit 0) and says
+  when the login item is outdated (`brain daemon autostart on` rewrites it, and now also starts the daemon). The tray
+  menu gains Open log and Restart. The log stays `~/.cache/brain/daemon.log`, now kept under 5 MB (one previous file
+  kept), and honours `XDG_CACHE_HOME`. This update restarts a running daemon once. Nothing to change in a brain's notes.
+
 ## 0.18.0
 
 - The daemon runs on a shared daemon module: same viewer, jobs, tray icon and login item, and it now also restarts

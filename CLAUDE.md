@@ -14,9 +14,11 @@ keeps in sync. Public repo: generic, for anyone.
 - `lib/daemon.mjs` (one per machine: `brain daemon run`; its config for the daemon module, below) -> `server.mjs`
   (JSON API, SSE, the viewer's files) and `scheduler.mjs` (jobs per machine, `claude -p` for the tidying);
   `remote.mjs` (keeps `claude remote-control` running); `tray.mjs` (what the Windows tray icon shows, and its menu).
-- `src/my-stack/daemon/`: the shared daemon module (health, shutdown, detached start, restart when stale, login item,
-  tray host), copied in: never edited here (its header says where it comes from). `lib/daemon.mjs` gives it brain's
-  config; the CLI's `daemon` verbs go through its `runDaemonCommand`.
+- `src/my-stack/daemon/`: the shared daemon module (the `daemon` verbs, output and exit codes, health, shutdown, Host
+  and JSON checks, detached start, restart when stale, log, login item, tray and its base menu), copied in: never
+  edited here (its header says where it comes from). `lib/daemon.mjs` gives it brain's config; `lib/cli.mjs` passes
+  `runDaemonCommand` only brain's own parts (`run`, `remote`, the status's jobs), `lib/tray.mjs` only brain's tray state
+  and items.
 - `lib/garden.mjs`: the tidying's plan (what `brain-garden` reads, so it never explores: the tokens it costs);
   `status.mjs` says when it is due. `feedback.mjs`: the queue of product feedback, sent as issues here.
 - `lib/proc.mjs`: every process the CLI starts (a test checks it), hidden: on Windows the console-less daemon would
@@ -59,7 +61,8 @@ keeps in sync. Public repo: generic, for anyone.
 
 - `pnpm test`, `pnpm check:leaks`, `pnpm typecheck`; `pnpm web:dev` (`porlocal run web`), `pnpm web:build` (then
   `brain daemon restart-if-stale`: it restarts the daemon on `BRAIN_PORT`, else yours, when its code changed).
-- Try the daemon without touching yours: `BRAIN_PORT=<port> BRAIN_CACHE_DIR=<tmp> BRAIN_CONFIG_DIR=<tmp>` and a scratch
+- Try the daemon without touching yours: `BRAIN_PORT=<port> BRAIN_CACHE_DIR=<tmp> BRAIN_CONFIG_DIR=<tmp>
+  PORLOCAL_HOME=<tmp>` and a scratch
   brain (`brain init <tmp>`), then `brain daemon stop` with the same variables.
 - `pnpm link --global`: `brain` on this machine runs this clone (`brain update` then syncs from it, never npm).
 - `pnpm setup:hooks` (once per clone): every commit, amend, pull, rebase or branch switch here runs

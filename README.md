@@ -55,7 +55,7 @@ on your machine.
 | `brain projects [--local]` | project notes and where each one's clone is on this machine |
 | `brain backup [--pull] [--no-push]` | commit every change (secrets refused) and push; the Stop hook runs it after each reply; `--pull` first brings other machines' changes |
 | `brain web` | open the viewer (starts the daemon if needed) |
-| `brain daemon start|stop|restart|status|log` | the machine's daemon: viewer, scheduled jobs; `log`: its log file |
+| `brain daemon start|stop|restart|status|log` | the machine's daemon: viewer, scheduled jobs; `log`: its log file; `status` exits 3 when it is stopped |
 | `brain daemon restart-if-stale` | restart a running daemon on older code (version, build) or serving another brain |
 | `brain daemon autostart [on|off]` | start the daemon at login |
 | `brain daemon remote [on|off]` | the daemon keeps Claude Code's Remote Control running in the brain: chat with it from claude.ai/code or the Claude app |
@@ -120,12 +120,15 @@ The daemon also runs, per machine (`schedule` in `~/.config/brain/config.json`, 
 | `garden` | `"03:00"`, when due | `claude -p` runs `brain-garden` unattended (model: `gardenModel`, `"sonnet"`; `"default"` for your account's); its report reaches your next session |
 
 Only one machine tidies a night (a lock in `.brain/state.json`, pushed first). `brain daemon autostart on` starts the
-daemon at login (Startup folder on Windows, LaunchAgent on macOS, systemd user service on Linux); `brain update`
-and `brain sync` restart it when it runs older code (another version or build) or serves another brain. Its port:
-`BRAIN_PORT`, or `port` in the same config file; its log: `brain daemon log`.
+daemon at login (Startup folder on Windows, LaunchAgent on macOS, systemd user service on Linux; `status` says when
+that item is outdated, `autostart on` rewrites it); `brain update`, `brain sync`, `brain web` and every `brain daemon`
+command restart it when it runs older code (another version or build) or serves another brain. Its port:
+`BRAIN_PORT`, or `port` in the same config file; its log: `brain daemon log` (`~/.cache/brain/daemon.log`, kept under
+5 MB with one previous file).
 
-On Windows the daemon shows a tray icon: its state (synced, running, failed), a click opens the viewer, the menu runs
-a job now or stops the daemon, and a notification says when a job fails or the tidying is done. Windows 11 first
+On Windows the daemon shows a tray icon while it runs: its state (synced, running, failed), a click opens the viewer,
+the menu runs a job now, opens the log, restarts or stops the daemon, and a notification says when a job fails or the
+tidying is done. Windows 11 first
 puts it under the `^` of the taskbar: drag it out to keep it in sight. `"tray": false` in the same config file turns
 it off.
 

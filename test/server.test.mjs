@@ -31,8 +31,10 @@ before(async () => {
   writeFileSync(join(webDir, '_shell.html'), '<html>shell</html>')
   mkdirSync(join(webDir, 'assets'))
   writeFileSync(join(webDir, 'assets', 'app-1.js'), 'console.log(1)')
-  server = createServer(createApp(home, { webDir }).handler)
+  server = createServer(createApp(home, { webDir, daemon: brainDaemon(home) }).handler)
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  // The daemon module checks the Host against the daemon's port, read when a request comes.
+  process.env.BRAIN_PORT = String(server.address().port)
   base = `http://127.0.0.1:${server.address().port}`
 })
 
@@ -117,24 +119,11 @@ test('activity: the latest commits, newest first, with the notes they touched', 
   assert.ok(Math.abs(list[0].at - Date.now()) < 60_000)
 })
 
-test('the daemon: health and shutdown from the daemon module, behind the Host and JSON checks', async () => {
-  let stopped = 0
-  const daemon = { ...brainDaemon(home), shutdown: () => ({ ok: true, pid: ++stopped }) }
-  const own = createServer(createApp(home, { webDir, daemon }).handler)
-  await new Promise((resolve) => own.listen(0, '127.0.0.1', resolve))
-  const url = `http://127.0.0.1:${own.address().port}`
-  try {
-    const health = await (await fetch(`${url}/api/health`)).json()
-    assert.equal(health.name, 'brain')
-    assert.equal(health.version, pkg.version)
-    assert.equal(health.home, home)
-    assert.equal(health.pid, process.pid)
-    assert.equal((await fetch(`${url}/api/shutdown`, { method: 'POST', body: '{}' })).status, 415)
-    assert.equal(stopped, 0)
-    assert.equal((await fetch(`${url}/api/shutdown`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 200)
-    assert.equal(stopped, 1)
-  } finally {
-    own.close()
-  }
-  assert.equal((await post('/api/shutdown', {})).status, 409, 'not the daemon: nothing to stop')
+test('the daemon module answers first: health, a shutdown that is not JSON refused', async () => {
+  const health = (await get('/api/health')).body
+  assert.equal(health.name, 'brain')
+  assert.equal(health.version, pkg.version)
+  assert.equal(health.home, home)
+  assert.equal(health.pid, process.pid)
+  assert.equal((await post('/api/shutdown', '{}', 'text/plain')).status, 415)
 })

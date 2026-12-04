@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { machineConfig, setMachineConfig } from '../lib/home.mjs'
 import { BACKOFF, createRemoteControl, describeRemote, fatalFailure, nextDelay, remoteArgs, remoteConfig, remoteLog, remoteUrl, trustKey } from '../lib/remote.mjs'
+import { brainDaemon } from '../lib/daemon.mjs'
 import { createApp } from '../lib/server.mjs'
 import { trayState } from '../lib/tray.mjs'
 
@@ -167,8 +168,9 @@ test('status lines and the tray say when it stopped and how to fix it', () => {
 
 test('daemon API: GET /api/remote is its state; POST turns it on / off in the machine config, or restarts it', async () => {
   const { remote, claude } = supervisor({ config: remoteConfig })
-  const server = createServer(createApp(home, { remote, webDir: home }).handler)
+  const server = createServer(createApp(home, { remote, webDir: home, daemon: brainDaemon(home) }).handler)
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  process.env.BRAIN_PORT = String(server.address().port)
   const base = `http://127.0.0.1:${server.address().port}`
   const post = async (body) => {
     const res = await fetch(`${base}/api/remote`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })

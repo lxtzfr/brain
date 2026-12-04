@@ -5,6 +5,8 @@ name: ci
 on:
   push:
   pull_request:
+  # A push GitHub did not act on: `gh workflow run ci -r main` runs it (release included).
+  workflow_dispatch:
 
 jobs:
   test:
@@ -34,7 +36,7 @@ jobs:
 
   release:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

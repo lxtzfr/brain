@@ -60,10 +60,11 @@ keeps in sync. Public repo: generic, for anyone.
 ## Commands
 
 - `pnpm test`, `pnpm check:leaks`, `pnpm typecheck`; `pnpm web:dev` (`porlocal run web`), `pnpm web:build` (then
-  `brain daemon restart-if-stale`: it restarts the daemon on `BRAIN_PORT`, else yours, when its code changed).
-- Try the daemon without touching yours: `BRAIN_PORT=<port> BRAIN_CACHE_DIR=<tmp> BRAIN_CONFIG_DIR=<tmp>
-  PORLOCAL_HOME=<tmp>` and a scratch
-  brain (`brain init <tmp>`), then `brain daemon stop` with the same variables.
+  `brain daemon restart-if-stale`: it restarts this clone's daemon when its code changed).
+- Try the daemon without touching yours: `node bin/brain.mjs daemon dev` from a worktree (or `BRAIN_DEV=1`): a dev
+  instance `brain@<branch>` beside it (own port, caches; jobs and Remote Control off unless asked), restarted on every
+  change, ended by Ctrl+C or `daemon stop`. Every daemon command from that clone acts on it, never on yours.
+  `lib/daemon.mjs` reads `daemon.dev` for what stays off in dev.
 - `pnpm link --global`: `brain` on this machine runs this clone (`brain update` then syncs from it, never npm).
 - `pnpm setup:hooks` (once per clone): every commit, amend, pull, rebase or branch switch here runs
   `brain sync --commit` on your brain (`$BRAIN_HOME`, else `~/brain`): it always runs what is committed here (in the

@@ -3,6 +3,15 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.20.0
+
+- `brain daemon dev`: for brain's own developers, a dev instance of a clone's code runs beside the machine's daemon
+  (`brain@<branch>`, its own port and caches, a marked tray icon, never at login), restarted on every change; its
+  scheduled jobs and Remote Control stay off unless run by hand. From a clone other than the one the daemon runs
+  (or with `BRAIN_DEV=1`), every `brain daemon` command acts on that dev instance; `restart` there no longer moves the
+  machine's daemon (`BRAIN_DEV=0 brain daemon restart` does). Every daemon command says when the machine's daemon runs
+  from a folder that no longer exists. Nothing to change in a brain.
+
 ## 0.19.1
 
 - A `brain` command run from a git hook of another repository (a clone's commit hook, a worktree's included) now

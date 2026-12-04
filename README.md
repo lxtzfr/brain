@@ -126,6 +126,10 @@ command restart it when it runs older code (another version or build) or serves 
 `BRAIN_PORT`, or `port` in the same config file; its log: `brain daemon log` (`~/.cache/brain/daemon.log`, kept under
 5 MB with one previous file).
 
+Working on brain itself: `brain daemon dev` in a clone other than the one running your daemon (or with `BRAIN_DEV=1`)
+runs a dev instance beside it, `brain@<branch>` with its own port and caches, restarted on every change of the code;
+its scheduled jobs and Remote Control stay off unless you run them, and it never starts at login.
+
 On Windows the daemon shows a tray icon while it runs: its state (synced, running, failed), a click opens the viewer,
 the menu runs a job now, opens the log, restarts or stops the daemon, and a notification says when a job fails or the
 tidying is done. Windows 11 first

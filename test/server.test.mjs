@@ -12,6 +12,8 @@ import { pkg } from '../lib/package.mjs'
 import { createApp } from '../lib/server.mjs'
 
 process.env.BRAIN_CACHE_DIR = mkdtempSync(join(tmpdir(), 'brain-cache-'))
+// The machine's porlocal registry names its installed daemon: read from here, this clone's would be a dev instance.
+process.env.PORLOCAL_HOME = mkdtempSync(join(tmpdir(), 'brain-porlocal-'))
 
 const home = mkdtempSync(join(tmpdir(), 'brain-server-'))
 const webDir = mkdtempSync(join(tmpdir(), 'brain-web-'))

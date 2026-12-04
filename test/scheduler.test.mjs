@@ -12,6 +12,8 @@ import { createScheduler, nextRun } from '../lib/scheduler.mjs'
 import { takeUnreadReport, writeReport } from '../lib/status.mjs'
 
 process.env.BRAIN_CACHE_DIR = mkdtempSync(join(tmpdir(), 'brain-cache-'))
+// The machine's porlocal registry names its installed daemon: read from here, this clone's would be a dev instance.
+process.env.PORLOCAL_HOME = mkdtempSync(join(tmpdir(), 'brain-porlocal-'))
 process.env.BRAIN_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'brain-config-'))
 const schedule = (value) => writeFileSync(join(process.env.BRAIN_CONFIG_DIR, 'config.json'), JSON.stringify({ schedule: value }))
 
@@ -59,6 +61,26 @@ test('sync job: runs at once, saves the brain, records how it went and its log',
   assert.ok(changes.includes('running') && changes.at(-1) === 'idle')
   assert.match(execFileSync('git', ['log', '--oneline'], { cwd: home, encoding: 'utf-8' }), /brain: save/)
   assert.match(scheduler.logOf('sync'), /Pull and save/)
+})
+
+test('a dev daemon runs no job on time (they push the brain), only when asked', async () => {
+  schedule({ sync: 1 })
+  const home = brain({ autoPush: false })
+  const cache = process.env.BRAIN_CACHE_DIR
+  process.env.BRAIN_CACHE_DIR = mkdtempSync(join(tmpdir(), 'brain-cache-dev-'))
+  const scheduler = createScheduler(home, { tick: 10, auto: false })
+  process.env.BRAIN_CACHE_DIR = cache
+  const before = scheduler.list()[0].lastRun
+  assert.equal(before, null, 'never ran: due at once')
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  const [sync] = scheduler.list()
+  assert.equal(sync.state, 'idle')
+  assert.equal(sync.lastRun, before, 'due, yet not run')
+  assert.match(sync.schedule, /off in dev/)
+  assert.equal(scheduler.run('sync'), true)
+  await scheduler.idle()
+  assert.notEqual(scheduler.list()[0].lastRun, before)
+  scheduler.stop()
 })
 
 test('garden job: skipped when no agent of the brain runs unattended', async () => {

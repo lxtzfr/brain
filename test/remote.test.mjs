@@ -12,6 +12,8 @@ import { createApp } from '../lib/server.mjs'
 import { trayState } from '../lib/tray.mjs'
 
 process.env.BRAIN_CACHE_DIR = mkdtempSync(join(tmpdir(), 'brain-cache-'))
+// The machine's porlocal registry names its installed daemon: read from here, this clone's would be a dev instance.
+process.env.PORLOCAL_HOME = mkdtempSync(join(tmpdir(), 'brain-porlocal-'))
 process.env.BRAIN_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'brain-config-'))
 const home = mkdtempSync(join(tmpdir(), 'brain-remote-'))
 

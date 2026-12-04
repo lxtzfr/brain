@@ -3,6 +3,17 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.18.0
+
+- The daemon runs on a shared daemon module: same viewer, jobs, tray icon and login item, and it now also restarts
+  when the CLI's code changed without a new version (a developer's clone, a rebuilt viewer), not only after an
+  update or for another brain. New: `brain daemon restart-if-stale`, and `brain daemon log` (its log file's path).
+  A daemon busy for a few seconds is no longer taken for stopped (never started twice), and a daemon running another
+  install's or clone's code is left alone by `restart-if-stale` (`brain daemon restart` moves it).
+  `/api/health` also gives the daemon's `name`, `buildId`, `port`, `startedAt` and `codeDir`. The macOS and Linux login items
+  now write the daemon's output to its log (run `brain daemon autostart on` again to get it; the old item keeps
+  working). This update restarts a running daemon once. Nothing to change in a brain's notes.
+
 ## 0.17.1
 
 - The viewer's Remote Control panel shows "Open" and a copy button instead of the whole claude.ai/code link, and no

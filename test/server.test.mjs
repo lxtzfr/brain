@@ -5,6 +5,7 @@ import { createServer, request } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
+import { brainDaemon } from '../lib/daemon.mjs'
 import { writeManifest } from '../lib/home.mjs'
 import { linkGraph, linkResolver, rewriteLinks } from '../lib/links.mjs'
 import { pkg } from '../lib/package.mjs'
@@ -114,4 +115,26 @@ test('activity: the latest commits, newest first, with the notes they touched', 
   assert.equal(list[0].subject, 'brain: save')
   assert.deepEqual(list[0].files, ['projects/acme/README.md'])
   assert.ok(Math.abs(list[0].at - Date.now()) < 60_000)
+})
+
+test('the daemon: health and shutdown from the daemon module, behind the Host and JSON checks', async () => {
+  let stopped = 0
+  const daemon = { ...brainDaemon(home), shutdown: () => ({ ok: true, pid: ++stopped }) }
+  const own = createServer(createApp(home, { webDir, daemon }).handler)
+  await new Promise((resolve) => own.listen(0, '127.0.0.1', resolve))
+  const url = `http://127.0.0.1:${own.address().port}`
+  try {
+    const health = await (await fetch(`${url}/api/health`)).json()
+    assert.equal(health.name, 'brain')
+    assert.equal(health.version, pkg.version)
+    assert.equal(health.home, home)
+    assert.equal(health.pid, process.pid)
+    assert.equal((await fetch(`${url}/api/shutdown`, { method: 'POST', body: '{}' })).status, 415)
+    assert.equal(stopped, 0)
+    assert.equal((await fetch(`${url}/api/shutdown`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 200)
+    assert.equal(stopped, 1)
+  } finally {
+    own.close()
+  }
+  assert.equal((await post('/api/shutdown', {})).status, 409, 'not the daemon: nothing to stop')
 })

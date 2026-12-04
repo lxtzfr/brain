@@ -159,9 +159,9 @@ test('status lines and the tray say when it stopped and how to fix it', () => {
   const restarting = { status: 'restarting', retryAt: 20_000, restarts: 2, lastError: 'exited with 1', log: 'x.log' }
   assert.match(describeRemote(restarting, { config, now: 10_000 })[0], /restarting in 10 s/)
   const tray = trayState([], Date.now(), failed)
-  assert.equal(tray.icon, 'error')
+  assert.equal(tray.state, 'error')
   assert.equal(tray.status, 'Remote Control stopped: workspace not trusted')
-  assert.equal(trayState([], Date.now(), running).icon, 'idle')
+  assert.equal(trayState([], Date.now(), running).state, 'idle')
   assert.ok(existsSync(remoteLog()))
 })
 

@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { autostartEntry } from '../lib/autostart.mjs'
+import { brainDaemon } from '../lib/daemon.mjs'
 import { writeManifest } from '../lib/home.mjs'
 import { sessionHint } from '../lib/hook.mjs'
 import { pkg } from '../lib/package.mjs'
@@ -84,13 +84,18 @@ test('a tidying report reaches one session start, once; a job\'s own agent gets 
   assert.match(await sessionHint({ cwd: home }, { checkUpdate: false }), /scheduled tidying left a report/)
 })
 
-test('autostart: a login item per OS, running this CLI', () => {
-  process.env.BRAIN_USER_HOME = mkdtempSync(join(tmpdir(), 'brain-user-'))
-  const win = autostartEntry('win32')
+test('autostart: the login items brain always had (file names, LaunchAgent label), running this CLI', () => {
+  const { autostart } = brainDaemon(brain())
+  const at = { userHome: mkdtempSync(join(tmpdir(), 'brain-user-')), appData: mkdtempSync(join(tmpdir(), 'brain-appdata-')) }
+  const win = autostart.entry({ ...at, platform: 'win32' })
   assert.match(win.file, /Startup[\\/]brain-daemon\.vbs$/)
-  assert.match(win.content, /bin[\\/]brain\.mjs"" daemon start", 0, False/)
-  assert.match(autostartEntry('darwin').content, /<string>daemon<\/string><string>run<\/string>/)
-  assert.match(autostartEntry('linux').content, /ExecStart=".+" ".+brain\.mjs" daemon run/)
-  delete process.env.BRAIN_USER_HOME
+  assert.match(win.content, /bin[\\/]brain\.mjs"" ""daemon"" ""start""", 0, False/)
+  assert.doesNotMatch(win.content, /CurrentDirectory/, 'at login, `daemon start` finds the brain this machine remembers')
+  const mac = autostart.entry({ ...at, platform: 'darwin' })
+  assert.match(mac.file, /LaunchAgents[\\/]com\.github\.lxtzfr\.brain\.plist$/)
+  assert.match(mac.content, /<string>daemon<\/string><string>run<\/string>/)
+  const linux = autostart.entry({ ...at, platform: 'linux' })
+  assert.match(linux.file, /systemd[\\/]user[\\/]brain\.service$/)
+  assert.match(linux.content, /ExecStart=".+" ".+brain\.mjs" "daemon" "run"/)
 })
 

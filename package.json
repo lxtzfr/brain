@@ -1,6 +1,6 @@
 {
   "name": "@lxtzfr/brain",
-  "version": "0.17.1",
+  "version": "0.18.0",
   "description": "A personal memory any LLM can read: Markdown notes, skills, and a CLI to search, index and keep it tidy.",
   "type": "module",
   "license": "MIT",
@@ -10,6 +10,7 @@
   "files": [
     "bin",
     "lib",
+    "src",
     "skills",
     "global",
     "template",
@@ -26,6 +27,7 @@
     "setup:hooks": "git config core.hooksPath .githooks",
     "web:dev": "cd web && vite dev",
     "web:build": "cd web && vite build && node ../scripts/web-stamp.mjs",
+    "postweb:build": "node bin/brain.mjs daemon restart-if-stale",
     "typecheck": "tsc -p web/tsconfig.json"
   },
   "repository": "github:lxtzfr/brain",

@@ -26,6 +26,33 @@ test('commitPaths: commits only the given paths, leaves the owner\'s staged work
   assert.equal(commitPaths(home, ['managed.md'], 'again'), null)
 })
 
+test('commitPaths: commits in the brain even when run from a git hook of another repository (GIT_DIR, GIT_INDEX_FILE set)', () => {
+  const init = (prefix) => {
+    const dir = mkdtempSync(join(tmpdir(), prefix))
+    git(dir, 'init', '-q')
+    git(dir, 'config', 'user.email', 'me@example.com')
+    git(dir, 'config', 'user.name', 'Me')
+    writeFileSync(join(dir, 'base.md'), 'base')
+    git(dir, 'add', '.')
+    git(dir, 'commit', '-q', '-m', 'base')
+    return dir
+  }
+  const clone = init('brain-hookclone-')
+  const home = init('brain-hookhome-')
+  const saved = { GIT_DIR: process.env.GIT_DIR, GIT_INDEX_FILE: process.env.GIT_INDEX_FILE }
+  process.env.GIT_DIR = join(clone, '.git')
+  process.env.GIT_INDEX_FILE = join(clone, '.git', 'index')
+  try {
+    writeFileSync(join(home, 'managed.md'), 'v1')
+    assert.match(commitPaths(home, ['managed.md'], 'brain: sync'), /^[0-9a-f]+$/)
+  } finally {
+    for (const [key, value] of Object.entries(saved)) value === undefined ? delete process.env[key] : (process.env[key] = value)
+  }
+  assert.equal(git(home, 'log', '-1', '--format=%s'), 'brain: sync')
+  assert.equal(git(clone, 'log', '-1', '--format=%s'), 'base')
+  assert.equal(git(clone, 'status', '--porcelain'), '')
+})
+
 test('syncBrain --commit: commits the managed files, not the per-machine git hook', () => {
   const home = mkdtempSync(join(tmpdir(), 'brain-synccommit-'))
   git(home, 'init', '-q')

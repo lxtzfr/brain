@@ -4,6 +4,14 @@
 # Rebuilds the viewer first when its sources changed (web/build is not committed: the daemon serves this clone's).
 # Never fails the git command that triggered it: a problem is only printed.
 root="$(git rev-parse --show-toplevel)"
+# A linked worktree holds a branch's unmerged work: the brain runs the main clone's (the one `brain` is linked to).
+if [ "$(git rev-parse --path-format=absolute --git-dir)" != "$(git rev-parse --path-format=absolute --git-common-dir)" ]; then
+  echo "[brain hook] linked worktree: brain not synced (the main clone's commits sync it)"
+  exit 0
+fi
+# git runs hooks with GIT_DIR / GIT_INDEX_FILE set to this clone: left set, every git call of
+# the sync would commit into this clone's branch instead of the brain.
+unset $(git rev-parse --local-env-vars)
 if node "$root/scripts/web-stamp.mjs" --stale; then
   if [ -d "$root/node_modules" ]; then
     echo "[brain hook] building the viewer (web/ changed)"

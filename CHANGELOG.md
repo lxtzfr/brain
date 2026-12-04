@@ -3,6 +3,11 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.19.1
+
+- A `brain` command run from a git hook of another repository (a clone's commit hook, a worktree's included) now
+  always commits and pushes in the brain, never in the repository that ran the hook. Nothing to change in a brain.
+
 ## 0.19.0
 
 - The daemon is driven like every other local daemon: every `brain daemon` command (and `brain web`) first restarts a

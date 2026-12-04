@@ -21,8 +21,10 @@ link, the ones `brain search` finds for them); never browse folders or the whole
    what changed when the note alone does not say.
 4. **Structure**, for the notes in the plan:
    - same subject as another note: merge into the better-named one, rewrite the links (`brain search`, grep `[[slug]]`);
-   - over 80 lines or several subjects: split it by subject, linking the parts (a project: its README stays the
-     hub, each subject in `projects/<slug>/<subject>.md`); never by date: a subject's file holds its current state;
+   - over 80 lines or several subjects, however short: split it by subject, linking the parts; never one file per
+     decision or date: a subject's file holds its current state, a decision replaced is rewritten, not kept beside;
+   - a project README holding decisions: it stays the hub (what, status, where, links), each subject with its
+     decisions moves to `projects/<slug>/<subject>.md`; a todo found among them becomes a `- [ ]` line;
    - related notes that don't link each other: add `[[slug]]` where a reader would need it;
    - in the wrong folder (a person under `notes/`): move it, fix the links;
    - facts copied from a live source (`sources.md` reads it): replace them with the pointer.

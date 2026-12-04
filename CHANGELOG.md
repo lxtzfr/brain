@@ -3,6 +3,12 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.15.1
+
+- Two subjects in one note are split however short the note; never one file per decision or date (a decision
+  replaced is rewritten: git keeps the old one). The tidying plan now lists project READMEs still holding dated
+  decisions, to move into subject notes.
+
 ## 0.15.0
 
 - Smaller notes: one subject per note, under 80 lines (agents read a matching note whole). A project's README is its

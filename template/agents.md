@@ -30,9 +30,11 @@ here follows these rules; the owner's own rules, below this block, come first wh
 
 - Frontmatter: `summary` (one line: what the note answers), `type`, `tags: [a, b]`, `updated: YYYY-MM-DD`, and
   `source` when the truth lives elsewhere. Written in the owner's language.
-- One subject per note, kept small (under 80 lines: agents read a matching note whole); link with `[[slug]]`.
-  Update the existing note rather than add one; merge duplicates.
-- A decision is dated, with its why and the options set aside.
+- One subject per note, kept small (under 80 lines: agents read a matching note whole): two subjects are split,
+  however short; never one file per decision or date. Link with `[[slug]]`. Update the existing note rather than
+  add one; merge duplicates.
+- A decision is dated, with its why and the options set aside; one that replaces another rewrites it (git keeps
+  the old one).
 - A todo: `- [ ] <text> due:YYYY-MM-DD` (date optional), in its project's tracker or note, else `notes/todo.md`.
 - Never a secret (password, token, key, not even part of one): name the vault item that holds it.
 - Run `brain lint` after editing notes; `brain index` after adding, moving or removing one.

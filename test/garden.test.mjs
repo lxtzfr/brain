@@ -53,6 +53,18 @@ test('plan: archive, ask, reread the oldest in turn, review what was saved since
   assert.deepEqual(gardenPlan(home, loadNotes(home), NOW).review, ['notes/n1.md'])
 })
 
+test('plan: a project README holding dated decisions is to split into subject notes', () => {
+  const home = brain()
+  commit(home, 'projects/acme/README.md', `${project('active')}\n## Decisions\n\n- 2026-11-02: deploy on Fridays, because QA\n`, daysAgo(3))
+  commit(home, 'projects/beta/README.md', `${project('active')}\n## Subjects\n\n- [[deploy]]: when we ship\n`, daysAgo(3))
+  commit(home, 'projects/beta/deploy.md', `${note}\n- 2026-11-02: deploy on Fridays\n`, daysAgo(3))
+  markGardened(home, loadNotes(home), daysAgo(1))
+  const plan = gardenPlan(home, loadNotes(home), NOW)
+  assert.deepEqual(plan.hubs, ['projects/acme/README.md'])
+  assert.ok(planHasWork(plan))
+  assert.match(formatPlan(home, plan), /Project READMEs holding decisions: .+ \(1\):\n {2}projects\/acme\/README\.md/)
+})
+
 test('plan: nothing to do in a tidy brain, and the agent is told so', () => {
   const home = brain()
   commit(home, 'notes/a.md', note, daysAgo(3))

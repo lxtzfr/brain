@@ -203,6 +203,7 @@ export function useEvents(): boolean {
     source.onopen = () => setLive(true)
     source.onerror = () => setLive(false)
     source.addEventListener('changed', () => client.invalidateQueries())
+    source.addEventListener('remote', (e) => client.setQueryData(['remote'], JSON.parse((e as MessageEvent).data)))
     source.addEventListener('jobs', (e) => {
       const jobs = JSON.parse((e as MessageEvent).data) as Job[]
       client.setQueryData<Overview>(['overview'], (old) => (old ? { ...old, jobs } : old))

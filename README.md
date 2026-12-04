@@ -57,6 +57,7 @@ on your machine.
 | `brain web` | open the viewer (starts the daemon if needed) |
 | `brain daemon start|stop|restart|status` | the machine's daemon: viewer, scheduled jobs |
 | `brain daemon autostart [on|off]` | start the daemon at login |
+| `brain daemon remote [on|off]` | the daemon keeps Claude Code's Remote Control running in the brain: chat with it from claude.ai/code or the Claude app |
 | `brain garden --plan` | the tidying's work list: inbox, recent saves, lint, notes to split, projects to archive, old notes to reread |
 | `brain garden --done` | record a tidying (the `brain-garden` skill's last step) |
 | `brain feedback <text>` | queue what got in the way of the brain itself; `--list`, `--send` (issues on this repository with `gh`, once you agree) |
@@ -125,6 +126,20 @@ On Windows the daemon shows a tray icon: its state (synced, running, failed), a 
 a job now or stops the daemon, and a notification says when a job fails or the tidying is done. Windows 11 first
 puts it under the `^` of the taskbar: drag it out to keep it in sight. `"tray": false` in the same config file turns
 it off.
+
+### Remote Control: the brain from your phone
+
+`brain daemon remote on` (or the switch on the viewer's home page) has the daemon run Claude Code's Remote Control in
+the brain, `claude remote-control --name brain --spawn worktree`: open the `brain` environment in claude.ai/code or
+the Claude app and chat with your brain on your subscription, no API key. Off by default, per machine
+(`"remoteControl": { "enabled": true, "name": "brain", "spawn": "worktree" }` in `~/.config/brain/config.json`).
+
+The daemon restarts it when it exits (5 s, doubling up to 10 min) and stops it with itself. `brain daemon status`
+and the home page show its state, PID and claude.ai/code link; its output goes to `~/.cache/brain/logs/remote-control.log`.
+A failure retrying cannot fix stops it and says the fix: `claude` not installed or logged out, Remote Control disabled
+for the account, or "Workspace not trusted": run `claude` once in the brain's folder and accept the trust dialog
+(on Windows the folder's key in `~/.claude.json` needs an upper-case drive letter, `C:/...`), then
+`brain daemon remote on` again.
 
 ## From any project
 

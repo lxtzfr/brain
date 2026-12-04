@@ -12,8 +12,8 @@ keeps in sync. Public repo: generic, for anyone.
 - `lib/agents.mjs`: what each supported agent reads (skills folder, context file, hooks file and events), from its
   official docs: a change there cites the doc. Adding an agent is an entry there, then its tests.
 - `lib/daemon.mjs` (one per machine: `brain daemon run`) -> `server.mjs` (JSON API, SSE, the viewer's files) and
-  `scheduler.mjs` (jobs per machine, `claude -p` for the tidying); `tray.mjs` + `tray.ps1` (Windows tray icon, fed
-  on stdin); `autostart.mjs` (login item per OS).
+  `scheduler.mjs` (jobs per machine, `claude -p` for the tidying); `remote.mjs` (keeps `claude remote-control`
+  running); `tray.mjs` + `tray.ps1` (Windows tray icon, fed on stdin); `autostart.mjs` (login item per OS).
 - `lib/garden.mjs`: the tidying's plan (what `brain-garden` reads, so it never explores: the tokens it costs);
   `status.mjs` says when it is due. `feedback.mjs`: the queue of product feedback, sent as issues here.
 - `lib/proc.mjs`: every process the CLI starts (a test checks it), hidden: on Windows the console-less daemon would

@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { ago, groupColor, groupOf, noteHref, useActivity, useCapture, useJobLog, useLint, useNotes, useNow, useOverview, useRunJob, type Commit, type Job, type Overview } from '../api'
 import { Markdown } from '../components/Markdown'
 import { Empty, Page, Section } from '../components/Page'
+import { RemoteControl } from '../components/RemoteControl'
 
 export const Route = createFileRoute('/')({ component: Home })
 
@@ -35,6 +36,7 @@ function Home() {
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 5 }}>
             <Stack gap={36}>
+              <RemoteControl />
               {o && <Automations jobs={o.jobs} />}
               <Activity />
             </Stack>

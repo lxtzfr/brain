@@ -140,17 +140,19 @@ function Attention({ items }: { items: AttentionItem[] }) {
       <Stack gap={6}>
         {items.map((item) => (
           <Box key={item.key} className="panel" px="md" py={10}>
-            <UnstyledButton w="100%" onClick={() => item.detail && setOpen(open === item.key ? null : item.key)} style={{ cursor: item.detail ? 'pointer' : 'default' }}>
-              <Group gap="sm" wrap="nowrap">
-                <ThemeIcon size={28} radius="md" variant="light" color={item.color}>
-                  {item.icon}
-                </ThemeIcon>
-                <Text size="sm" style={{ flex: 1 }}>
-                  {item.text}
-                </Text>
-                {item.detail && <IconChevronDown size={16} style={{ transform: open === item.key ? 'rotate(180deg)' : undefined, transition: 'transform 150ms' }} />}
-              </Group>
-            </UnstyledButton>
+            <Group gap="sm" wrap="nowrap">
+              <UnstyledButton style={{ flex: 1, minWidth: 0, cursor: item.detail ? 'pointer' : 'default' }} onClick={() => item.detail && setOpen(open === item.key ? null : item.key)}>
+                <Group gap="sm" wrap="nowrap">
+                  <ThemeIcon size={28} radius="md" variant="light" color={item.color}>
+                    {item.icon}
+                  </ThemeIcon>
+                  <Text size="sm" style={{ flex: 1 }}>
+                    {item.text}
+                  </Text>
+                  {item.detail && <IconChevronDown size={16} style={{ transform: open === item.key ? 'rotate(180deg)' : undefined, transition: 'transform 150ms' }} />}
+                </Group>
+              </UnstyledButton>
+            </Group>
             {item.detail && (
               <Collapse expanded={open === item.key}>
                 <Box pl={44} pt="sm" pb={4}>

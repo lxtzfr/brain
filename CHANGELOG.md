@@ -3,6 +3,12 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.16.0
+
+- The viewer's inbox notes can be edited where they are read: each capture of an inbox note's page has a delete
+  button, and the note can be deleted whole (each deletion is committed). A note left without any capture goes with
+  its last one. Nothing to change in a brain's notes.
+
 ## 0.15.1
 
 - Two subjects in one note are split however short the note; never one file per decision or date (a decision

@@ -1,8 +1,8 @@
-import { ActionIcon, Alert, Anchor, Badge, Box, CopyButton, Grid, Group, Stack, Text, Title, Tooltip, UnstyledButton } from '@mantine/core'
-import { IconAlertTriangle, IconArrowLeft, IconArrowRight, IconCheck, IconCopy, IconExternalLink } from '@tabler/icons-react'
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { ActionIcon, Alert, Anchor, Badge, Box, Button, CopyButton, Grid, Group, Stack, Text, Title, Tooltip, UnstyledButton } from '@mantine/core'
+import { IconAlertTriangle, IconArrowLeft, IconArrowRight, IconCheck, IconCopy, IconExternalLink, IconTrash } from '@tabler/icons-react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { ago, groupColor, groupOf, noteHref, useGraph, useLint, useNote, useNotes, useNow, type NoteLink } from '../api'
+import { ago, groupColor, groupOf, noteHref, useDeleteInbox, useGraph, useInbox, useLint, useNote, useNotes, useNow, type NoteLink } from '../api'
 import { GraphView } from '../components/GraphView'
 import { Markdown } from '../components/Markdown'
 import { Empty, Section } from '../components/Page'
@@ -111,7 +111,7 @@ function NotePage() {
           )}
 
           <Box mt={32}>
-            {n.body.trim() ? <Markdown text={n.body} /> : <Empty>This note has no text yet.</Empty>}
+            {rel.startsWith('notes/inbox/') ? <Captures rel={rel} /> : n.body.trim() ? <Markdown text={n.body} /> : <Empty>This note has no text yet.</Empty>}
           </Box>
         </Box>
       </Grid.Col>
@@ -146,6 +146,44 @@ function NotePage() {
         </Stack>
       </Grid.Col>
     </Grid>
+  )
+}
+
+/** An inbox note's captures, each deletable, and the note as a whole: they are filed by the next tidying, or dropped here. */
+function Captures({ rel }: { rel: string }) {
+  const note = useInbox().data?.find((x) => x.rel === rel)
+  const del = useDeleteInbox()
+  const navigate = useNavigate()
+  const leave = (result: { removed: boolean }) => result.removed && navigate({ to: '/' })
+  if (!note) return null
+  return (
+    <Stack gap="xs">
+      {note.items.length === 0 && <Empty>No capture left in this note.</Empty>}
+      {note.items.map((item) => (
+        <Group key={item.line} gap="xs" wrap="nowrap" align="flex-start" className="panel" px="md" py={10}>
+          <Text size="sm" style={{ flex: 1, minWidth: 0, wordBreak: 'break-word' }}>
+            {item.text}
+          </Text>
+          <Tooltip label="Delete this capture">
+            <ActionIcon variant="subtle" color="gray" size="sm" disabled={del.isPending} onClick={() => del.mutate({ rel, item }, { onSuccess: leave })} aria-label="Delete this capture">
+              <IconTrash size={14} />
+            </ActionIcon>
+          </Tooltip>
+        </Group>
+      ))}
+      <Group justify="flex-end" mt="sm">
+        <Button
+          size="xs"
+          variant="subtle"
+          color="red"
+          leftSection={<IconTrash size={14} />}
+          loading={del.isPending}
+          onClick={() => window.confirm(`Delete ${rel} and its ${note.items.length} capture(s)?`) && del.mutate({ rel }, { onSuccess: leave })}
+        >
+          Delete this inbox note
+        </Button>
+      </Group>
+    </Stack>
   )
 }
 

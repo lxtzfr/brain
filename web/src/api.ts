@@ -90,6 +90,15 @@ export interface Todo {
   due: string | null
   done: boolean
 }
+export interface InboxItem {
+  line: number
+  raw: string
+  text: string
+}
+export interface InboxNote {
+  rel: string
+  items: InboxItem[]
+}
 export interface Commit {
   id: string
   at: number
@@ -118,6 +127,7 @@ export const useLint = () => useQuery(get<Issue[]>(['lint'], '/api/lint'))
 export const useProjects = () => useQuery(get<Project[]>(['projects'], '/api/projects'))
 export const useSources = () => useQuery(get<Source[]>(['sources'], '/api/sources'))
 export const useTodos = () => useQuery(get<Todo[]>(['todos'], '/api/todos'))
+export const useInbox = () => useQuery(get<InboxNote[]>(['inbox'], '/api/inbox'))
 export const useActivity = () => useQuery(get<Commit[]>(['activity'], '/api/activity?limit=40'))
 export const useJobLog = (id: string | null) => useQuery({ ...get<{ text: string }>(['job-log', id], `/api/jobs/log?id=${id}`, id !== null), refetchInterval: 2000 })
 
@@ -156,6 +166,18 @@ export function useUpdateTodo() {
     mutationFn: ({ todo, action }: { todo: Todo; action: 'check' | 'uncheck' | 'delete' }) => call<Saved>('/api/todos/update', { rel: todo.rel, line: todo.line, raw: todo.raw, action }),
     onSuccess: savedOrWarn,
     // A refused update (the note changed on disk) refetches too: the list shows the note as it is now.
+    onSettled: () => client.invalidateQueries(),
+    onError: fail,
+  })
+}
+
+/** Deletes an inbox note, or one capture of it (`item`). */
+export function useDeleteInbox() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ rel, item }: { rel: string; item?: InboxItem }) => call<Saved & { removed: boolean }>('/api/inbox/delete', { rel, line: item?.line, raw: item?.raw }),
+    onSuccess: savedOrWarn,
+    // A refused delete (the note changed on disk) refetches too: the list shows the inbox as it is now.
     onSettled: () => client.invalidateQueries(),
     onError: fail,
   })

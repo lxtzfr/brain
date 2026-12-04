@@ -105,7 +105,7 @@ tells it.
 
 `brain web` starts the daemon (one per machine, on `127.0.0.1:3201`, reachable from this machine only) and opens
 the viewer: a home page (a capture box, what needs attention, recent notes, the last tidying report, scheduled jobs,
-the brain's history), every note rendered with its links, backlinks and neighbourhood, a notes tree, search
+the brain's history), every note rendered with its links, backlinks and neighbourhood (an inbox note's captures can be deleted there), a notes tree, search
 (`Ctrl K` anywhere: notes, pages, actions), a graph of the `[[links]]`, projects with their local clones, the
 tools of `sources.md` with their access checks, and the todos: every `- [ ]` line of the notes (`due:YYYY-MM-DD`
 sorts them: late, today, coming), to check off, delete or add (to `notes/todo.md`), each change committed. Light and dark. Pages update as notes change on disk.

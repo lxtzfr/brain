@@ -19,7 +19,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false,
 export const Route = createRootRoute({
   head: () => ({
     meta: [{ charSet: 'utf-8' }, { name: 'viewport', content: 'width=device-width, initial-scale=1' }, { title: 'brain' }],
-    links: [{ rel: 'icon', href: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="%234f63e6"/><circle cx="16" cy="16" r="6" fill="white"/></svg>' }],
+    links: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
   }),
   shellComponent: RootDocument,
   component: Layout,

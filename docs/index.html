@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>brain: your memory, in a folder any LLM can read</title>
+<meta name="description" content="Markdown notes about you, your projects, people and ideas, plus skills that teach an agent (Claude Code, Codex, Gemini CLI...) to search it, fill it and keep it tidy. A CLI, a viewer, a daemon. Plain files in your own git repository.">
+<meta property="og:title" content="brain">
+<meta property="og:description" content="Your memory, in a folder any LLM can read: notes, skills, a viewer, and a daemon that keeps it tidy.">
+<meta property="og:image" content="https://brain.lxtz.fr/screenshots/home.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #101113;
+    --panel: #1a1b1e;
+    --line: #2c2e33;
+    --text: #e9ecef;
+    --muted: #9ba1a8;
+    --accent: #4f63e6;
+    --violet: #ae3ec9;
+    --teal: #12b886;
+    --yellow: #fab005;
+    --orange: #fd7e14;
+    --pink: #f06595;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: #748ffc; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); }
+  .brand img { width: 28px; height: 28px; }
+  nav .links { display: flex; gap: 22px; font-size: 15px; }
+  nav .links a { color: var(--muted); }
+
+  header.hero { padding: 64px 0 40px; text-align: center; }
+  .hero h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -0.02em; }
+  .hero h1 span {
+    background: linear-gradient(90deg, var(--accent), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p { color: var(--muted); font-size: 19px; max-width: 680px; margin: 0 auto 30px; }
+  .cta { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 8px; font-weight: 600; border: 1px solid var(--line); color: var(--text); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:hover { text-decoration: none; filter: brightness(1.1); }
+
+  /* The agents a brain sets up, as chips. */
+  .agents { display: flex; gap: 22px; justify-content: center; margin: 28px 0 0; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+  .agents span { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+  .shot {
+    margin: 48px auto 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--panel);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  }
+  .shot img { display: block; width: 100%; height: auto; }
+
+  section { padding: 80px 0 0; }
+  section h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  section .lead { color: var(--muted); margin: 0 0 32px; max-width: 720px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .feature { display: grid; grid-template-columns: 1fr 1.5fr; gap: 40px; align-items: center; margin-bottom: 64px; }
+  .feature.flip { grid-template-columns: 1.5fr 1fr; }
+  .feature.flip .text { order: 2; }
+  .feature .shot { margin: 0; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
+  .feature h3 { font-size: 22px; margin: 0 0 10px; }
+  .feature ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .feature li { margin: 4px 0; }
+
+  .install { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 32px; }
+  .install ol { margin: 0 0 16px; padding-left: 20px; color: var(--muted); }
+  .install li { margin: 8px 0; }
+  pre { margin: 8px 0 0; padding: 14px 16px; background: #0b0c0e; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; background: #0b0c0e; border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; color: var(--text); font-size: 14px; }
+  pre code { background: none; border: 0; padding: 0; }
+  .tree { color: var(--muted); }
+  .tree b { color: var(--text); font-weight: 600; }
+
+  footer { margin-top: 96px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 800px) {
+    .feature, .feature.flip { grid-template-columns: 1fr; }
+    .feature.flip .text { order: 0; }
+    nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><img src="icon.svg" alt="">brain</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#tour">Tour</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/lxtzfr/brain">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>Your memory,<br><span>in a folder any LLM can read</span></h1>
+    <p>Markdown notes about you, your projects, people and ideas, plus skills that teach your agent to search them, fill them and keep them tidy. Every session starts knowing what you decided last month, on any project, on any machine.</p>
+    <div class="cta">
+      <a class="btn primary" href="#install">Install</a>
+      <a class="btn" href="https://github.com/lxtzfr/brain">View on GitHub</a>
+    </div>
+    <div class="agents">
+      <span><i class="dot" style="background: var(--accent)"></i>Claude Code</span>
+      <span><i class="dot" style="background: var(--teal)"></i>Codex</span>
+      <span><i class="dot" style="background: var(--yellow)"></i>Gemini CLI</span>
+      <span><i class="dot" style="background: var(--muted)"></i>any agent that reads <code>AGENTS.md</code></span>
+    </div>
+    <div class="shot"><img src="screenshots/home.png" alt="The brain viewer's home page: a capture box, what needs attention, recent notes, scheduled jobs and the brain's history"></div>
+  </header>
+
+  <section id="features">
+    <h2>A memory that looks after itself</h2>
+    <p class="lead">You talk to your agent; the brain keeps what matters, files it where it belongs and stays small enough to read whole.</p>
+    <div class="grid">
+      <div class="card"><h3><i class="dot" style="background: var(--accent)"></i>Light sessions</h3><p>Nothing loaded up front but a short <code>AGENTS.md</code>. A hook adds the paths of the notes matching each prompt; skills load only when a request needs them.</p></div>
+      <div class="card"><h3><i class="dot" style="background: var(--teal)"></i>No duplicated data</h3><p>Live data stays in its app: <code>sources.md</code> records which CLI reads it (<code>gh</code>, <code>cf</code>, <code>bw</code>…) and agents run it. Never a copy that goes stale.</p></div>
+      <div class="card"><h3><i class="dot" style="background: var(--violet)"></i>Tidies itself</h3><p>Agents save what you tell them without asking; at night, when it is due, a background agent files the inbox, merges duplicates and drops what is no longer true.</p></div>
+      <div class="card"><h3><i class="dot" style="background: var(--pink)"></i>No secrets</h3><p><code>brain lint</code> and a pre-commit hook refuse tokens, keys and passwords: a note names the vault item instead.</p></div>
+      <div class="card"><h3><i class="dot" style="background: var(--yellow)"></i>Saves itself</h3><p>After each reply, changes are committed and pushed to your private remote; a session starts by pulling what another machine pushed.</p></div>
+      <div class="card"><h3><i class="dot" style="background: var(--orange)"></i>From any project</h3><p>A small user-level skill lets a session in any repo search your brain and save to it: "as on my other project" just works.</p></div>
+    </div>
+  </section>
+
+  <section id="tour">
+    <h2>A quick tour</h2>
+    <p class="lead">The viewer (<code>brain web</code>) over a made-up brain (<code>pnpm screenshots</code>): Sam, a freelance developer with a client shop, a homelab and a blog.</p>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Every note, with its links</h3>
+        <ul>
+          <li>Rendered Markdown, <code>[[links]]</code> followed, broken ones marked</li>
+          <li>Backlinks and the note's neighbourhood beside it</li>
+          <li><code>Ctrl K</code> anywhere: notes, pages, actions</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="screenshots/note.png" alt="A project note with its links, backlinks and neighbourhood graph"></div>
+    </div>
+
+    <div class="feature flip">
+      <div class="text">
+        <h3>Todos from every note</h3>
+        <ul>
+          <li>Every <code>- [ ]</code> line of the brain, sorted by <code>due:</code> date: late, today, coming</li>
+          <li>Checked off, deleted or added from here, each change committed</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="screenshots/todos.png" alt="The todos page: late, today, coming, no date"></div>
+    </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Projects and where their code is</h3>
+        <ul>
+          <li>Each project note with its status</li>
+          <li>Its clone found on this machine, by its remote or its name</li>
+          <li>Agents hand code work to a session started in that repo</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="screenshots/projects.png" alt="The projects page: status, local clone and remote of each project"></div>
+    </div>
+
+    <div class="feature flip">
+      <div class="text">
+        <h3>The graph of your links</h3>
+        <ul>
+          <li>Notes coloured by folder, linked by their <code>[[links]]</code></li>
+          <li>Highlight a search, click a note to open it</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="screenshots/graph.png" alt="The graph of the notes and their links"></div>
+    </div>
+
+    <div class="feature">
+      <div class="text">
+        <h3>Light or dark</h3>
+        <ul>
+          <li>Follows your system, or the toggle in the sidebar</li>
+          <li>A tray icon on Windows: synced, running or failed at a glance</li>
+          <li>Remote Control: chat with your brain from the Claude app</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="screenshots/home-light.png" alt="The viewer's home page in the light theme"></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="install">
+      <h2>Install</h2>
+      <ol>
+        <li>Node.js 20+, then the one-line installer: it installs the <code>brain</code> CLI and creates <code>~/brain</code>.
+<pre><code># macOS, Linux, WSL
+curl -fsSL https://raw.githubusercontent.com/lxtzfr/brain/main/install.sh | sh
+
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/lxtzfr/brain/main/install.ps1 | iex</code></pre></li>
+        <li>Open a session there (<code>cd ~/brain &amp;&amp; claude</code>) and say "set up my brain": the agent interviews you, lists your projects and finds the CLIs on your machine.</li>
+        <li><code>brain web</code> opens the viewer; <code>brain daemon autostart on</code> keeps it syncing and tidying from login.</li>
+      </ol>
+<pre class="tree"><code><b>~/brain</b>
+├─ <b>AGENTS.md</b>          rules for every agent; CLAUDE.md imports it
+├─ <b>sources.md</b>         tools and CLIs, how to read them
+├─ <b>me/</b>                you: profile, preferences
+├─ <b>projects/&lt;slug&gt;/</b>   a README per project, one note per subject
+├─ <b>people/  notes/</b>    everything else; notes/inbox/ for raw captures
+└─ <b>.claude/</b>           skills and hooks</code></pre>
+      <p style="color: var(--muted); margin: 16px 0 0">Every command, the agents supported and the daemon's jobs are in the <a href="https://github.com/lxtzfr/brain#readme">README</a>. Plain files in a git repository you push wherever you want, or nowhere.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>brain · MIT license</span>
+    <a href="https://github.com/lxtzfr/brain">github.com/lxtzfr/brain</a>
+  </footer>
+</div>
+</body>
+</html>

@@ -30,6 +30,8 @@ keeps in sync. Public repo: generic, for anyone.
 - `template/`: `agents.md` (the managed block of a brain's AGENTS.md: the rules every agent there follows),
   `gitignore` (managed block), `sources.md` (written once).
 - `install.sh` / `install.ps1`: the one-line installers (npm install from GitHub, then `brain init`).
+- `docs/`: the showcase page at brain.lxtz.fr (GitHub Pages); its screenshots come from `pnpm screenshots`
+  (`scripts/screenshots.mjs`: the real viewer over a made-up brain in a temp folder, `pnpm web:build` first).
 
 ## Rules
 

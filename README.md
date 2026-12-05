@@ -3,6 +3,8 @@
 Your memory, in a folder any LLM can read: Markdown notes about you, your projects, people and ideas, plus skills that
 teach an agent (Claude Code, Codex, Gemini CLI, Cursor...) to search it, fill it and keep it tidy.
 
+**[brain.lxtz.fr](https://brain.lxtz.fr)**: a tour of the viewer.
+
 - **No duplicated data**: live data stays in its app. The brain records which CLI reads it (`gh`, `cf`, `bw`...)
   in `sources.md`, and agents run those commands. A tool not there yet gets its official CLI, installed once you checked it, never a
   key dug out of your vault; a task that took a detour leaves the direct way behind for the next session.

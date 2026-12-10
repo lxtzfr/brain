@@ -111,6 +111,7 @@ test('learn: new facts to the learned inbox with their source; known, secret and
       { kind: 'preference', fact: 'Agents write commit messages in English.', confidence: 'high' },
       { kind: 'decision', fact: 'The acme API is deployed from the CI only, never by hand, since the outage.', confidence: 'high' },
       { kind: 'fact', fact: 'The staging token is ghp_abcdefghijklmnopqrstuvwxyz0123456789', confidence: 'high' },
+      { kind: 'decision', scope: 'task', fact: 'The gripper of the acme arm is printed in PETG.', confidence: 'high' },
       { kind: 'habit', fact: 'Maybe prefers short replies in the evening.', confidence: 'low' },
       { kind: 'bogus', fact: 'too short' },
     ],
@@ -121,7 +122,7 @@ test('learn: new facts to the learned inbox with their source; known, secret and
   assert.equal(result.calls, 2, 'one extraction, one review')
   assert.ok(sent[0].includes('[owner] Never push without asking me'))
   assert.ok(!sent[0].includes('git push output'))
-  assert.deepEqual(result.facts.map((f) => f.status), ['duplicate', 'secret', 'new', 'new', 'new'])
+  assert.deepEqual(result.facts.map((f) => f.status), ['duplicate', 'secret', 'task', 'new', 'new', 'new'])
   assert.ok(!JSON.stringify(result).includes('ghp_'), 'a secret never leaves learn()')
   const text = readFileSync(join(home, result.written), 'utf-8')
   assert.match(result.written, /^notes\/inbox\/\d{4}-\d{2}-\d{2}-learned\.md$/)
@@ -129,7 +130,7 @@ test('learn: new facts to the learned inbox with their source; known, secret and
   assert.match(text, /- \d\d:\d\d learned correction: Never push without asking the owner: they review first\. \(claude\/acme 22222222 \d{4}-\d{2}-\d{2}\)\n/)
   assert.match(text, /learned decision: The acme API is deployed .*; check me\/work\.md\n/)
   assert.match(text, /learned\? habit: Maybe prefers short replies/)
-  assert.doesNotMatch(text, /commit messages in English|ghp_/)
+  assert.doesNotMatch(text, /commit messages in English|ghp_|PETG/)
   assert.deepEqual(log(), ['brain: learned 3 facts'])
 
   // Nothing new since: no call. The same facts found again later are known (the learned inbox counts).
@@ -139,7 +140,7 @@ test('learn: new facts to the learned inbox with their source; known, secret and
   const grown = await learn(home, { model, sessions: listSessions(['claude']).filter((s) => s.file === file) })
   assert.equal(grown.exchanges, 1, 'only what the session gained')
   assert.ok(sent.at(-1).includes('Use pnpm') && !sent.at(-1).includes('Deploy the API'))
-  assert.deepEqual(grown.facts.map((f) => f.status), ['duplicate', 'duplicate', 'duplicate', 'secret', 'duplicate'])
+  assert.deepEqual(grown.facts.map((f) => f.status), ['duplicate', 'duplicate', 'duplicate', 'secret', 'task', 'duplicate'])
 })
 
 test('learn --dry-run writes nothing and keeps the cursor; a failed call is read again next time', async () => {
@@ -161,7 +162,7 @@ test('learn --dry-run writes nothing and keeps the cursor; a failed call is read
   assert.equal(retried.facts[0].status, 'new')
 })
 
-test('the review merges rewordings into one fact with every source, drops what it judges known', async () => {
+test('the review merges rewordings into one fact with every source, drops what it judges known or a detail', async () => {
   freshCache()
   const { home } = brain()
   const one = writeSession('44444444-dddd', SESSION, 'C--code-one')
@@ -173,12 +174,15 @@ test('the review merges rewordings into one fact with every source, drops what i
   let reviewed = ''
   const review = (text) => {
     reviewed = text
-    return [{ ids: ['F1', 'F3'], kind: 'fact', fact: 'The owner works on Windows 11 (PowerShell).', confidence: 'high', check: false }]
+    return [
+      { ids: ['F1', 'F3'], kind: 'fact', fact: 'The owner works on Windows 11 (PowerShell).', confidence: 'high', check: false },
+      { ids: ['F2'], kind: 'habit', scope: 'feature', fact: 'The owner fixes typos in labels on Fridays.', confidence: 'high' },
+    ]
   }
   const sessions = listSessions(['claude']).filter((s) => s.file === one || s.file === two)
   const result = await learn(home, { model: fakeModel(facts, [], review), sessions, dryRun: true })
   assert.match(reviewed, /^F1 \[preference\] The owner works on Windows 11/m)
-  assert.deepEqual(result.facts.map((f) => f.status).sort(), ['dropped', 'dropped', 'merged', 'new'])
+  assert.deepEqual(result.facts.map((f) => f.status).sort(), ['dropped', 'merged', 'new', 'task'], 'a detail the review scopes to one feature is dropped')
   const fresh = result.facts.find((f) => f.status === 'new')
   assert.equal(fresh.fact, 'The owner works on Windows 11 (PowerShell).')
   assert.match(fresh.source, /^claude\/acme (44444444|55555555) [\d-]+, \+1$/)
@@ -253,8 +257,9 @@ test("learned facts are written in the notes' language: config, else a vote per 
 test('parseFacts and parseSince', () => {
   assert.deepEqual(parseFacts('[]'), [])
   assert.deepEqual(parseFacts('```json\n[{"s":"S1","kind":"odd","fact":"  A fact long enough  "}]\n```'), [
-    { s: 'S1', ids: [], check: false, kind: 'fact', fact: 'A fact long enough', confidence: 'high' },
+    { s: 'S1', ids: [], check: false, kind: 'fact', scope: null, fact: 'A fact long enough', confidence: 'high' },
   ])
+  assert.equal(parseFacts('[{"scope":"task","fact":"The gripper is printed in PETG."}]')[0].scope, 'task')
   assert.throws(() => parseFacts('no facts here'))
   const now = Date.parse('2026-12-10T12:00:00Z')
   assert.equal(parseSince('7d', now), now - 7 * 86_400_000)

@@ -1,6 +1,6 @@
 ---
 name: brain-garden
-description: Tidy the brain - file the inbox, review what was saved lately, merge duplicates, split notes grown too big, add missing links, fix lint, archive dead projects, reread the oldest notes and drop what is no longer true, then commit. Runs on its own when the session start says tidying is due, or at night from the daemon; also when asked to tidy, clean up, reorganise or review the brain (range mon brain, fais le ménage, réorganise ma mémoire).
+description: Tidy the brain - file the inbox, review what was saved lately, merge duplicates, split notes grown too big, add missing links, fix lint, translate notes into the brain's language, archive dead projects, reread the oldest notes and drop what is no longer true, then commit. Runs on its own when the session start says tidying is due, or at night from the daemon; also when asked to tidy, clean up, reorganise or review the brain (range mon brain, fais le ménage, réorganise ma mémoire).
 ---
 
 # Tidy the brain
@@ -18,7 +18,8 @@ link, the ones `brain search` finds for them); never browse folders or the whole
    list it in the report. `learned` items come from the owner's agent sessions (`brain learn`): file a clear one like
    any capture (a correction or preference in `me/`, a decision in its project's subject); one marked `learned?`, or
    one contradicting the note its `check` names, becomes a question in the report, never a decision; drop one that
-   is trivial or a one-off. Their source (agent/project, session, date) does not go into the note.
+   is a detail of one task (a part, a value, an address, what one feature does) rather than a correction, a lasting
+   decision, a preference, a tool or account, or what a project is. Their source (agent/project, session, date) does not go into the note.
 3. **Saved since the last tidying**: agents save facts without asking, so remove what turned out trivial, temporary
    or wrong (a passing mood, a one-off detail), and fix what an agent misunderstood. `git log -p -1 -- <note>` shows
    what changed when the note alone does not say.
@@ -40,14 +41,18 @@ link, the ones `brain search` finds for them); never browse folders or the whole
    - a note wholly obsolete (an abandoned idea, a tool gone): delete it, fix the links; git keeps it, the report names
      it so the owner can bring it back;
    - still right: leave it as is (`brain garden --done` records it as reread).
-8. **Ask, don't decide**: active projects unchanged for 90 days (the plan's list), contradictions between notes,
+8. **Translate** each note the plan lists as not in the brain's language: rewrite its prose (title, summary and body)
+   in that language, same meaning, nothing added or dropped; keep the file name, frontmatter keys, `[[links]]`, code,
+   commands, paths, names and `key:` field lines (sources.md) as they are. Only those notes: the rest wait for the
+   next runs.
+9. **Ask, don't decide**: active projects unchanged for 90 days (the plan's list), contradictions between notes,
    people or projects the notes keep mentioning without a note, tools whose `brain sources --check` says `LOGIN` or
    `MISSING`. Each becomes one question (or the command the owner must run).
-9. **Feedback**: when the plan lists some, `brain feedback --list`. With the owner there: show them the items, and on
+10. **Feedback**: when the plan lists some, `brain feedback --list`. With the owner there: show them the items, and on
    their yes run `brain feedback --send`. In a scheduled run: one question in the report ("send these N suggestions
    to the brain's maintainers?"). When this skill or the plan misled you, `brain feedback "<what, what would have
    helped>"` before closing.
-10. **Close**: `brain index`, `brain lint` (no errors), `brain garden --done`, then commit your paths:
+11. **Close**: `brain index`, `brain lint` (no errors), `brain garden --done`, then commit your paths:
     `garden: <what changed, in a few words>`, then `brain backup` (pushes it).
-11. **Report** in a few lines, in the owner's language: what was filed, merged, split, archived, removed and deleted,
+12. **Report** in a few lines, in the owner's language: what was filed, merged, split, translated, archived, removed and deleted,
     then the questions.

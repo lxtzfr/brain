@@ -50,7 +50,7 @@ on your machine.
 | `brain search <words>` | notes ranked by path, title, tags, summary, body; accent-, case- and inflection-tolerant, French and English (`--json`, `--limit n`) |
 | `brain home` | the brain's path, from any folder |
 | `brain capture <text>` | append to today's inbox, saved and pushed at once, filed later by an agent |
-| `brain learn [--since 7d] [--dry-run]` | facts about you (your corrections to agents, decisions, preferences, what blocked them) from this machine's Claude Code sessions, new or grown since the last run (the first: since the daemon started learning, `--since` reads further back), found by a small model into `notes/inbox/<date>-learned.md`, in your notes' language (`language` in `.brain/config.json`, else the one most notes are in); `--dry-run` only prints them |
+| `brain learn [--since 7d] [--dry-run]` | facts about you that help any later session (your corrections to agents, lasting decisions, preferences, your tools and accounts, what a project is; never the details of one task) from this machine's Claude Code sessions, new or grown since the last run (the first: since the daemon started learning, `--since` reads further back), found by a small model into `notes/inbox/<date>-learned.md`, in your notes' language (`language` in `.brain/config.json`, else the one most notes are in); `--dry-run` only prints them |
 | `brain index` | regenerate `_index.md` |
 | `brain lint` | possible secrets, missing frontmatter, broken links, duplicate titles |
 | `brain status` | inbox items, lint problems, last tidying, unsaved files, commits to push or pull |
@@ -62,7 +62,7 @@ on your machine.
 | `brain daemon restart-if-stale` | restart a running daemon on older code (version, build) or serving another brain |
 | `brain daemon autostart [on|off]` | start the daemon at login |
 | `brain daemon remote [on|off]` | the daemon keeps Claude Code's Remote Control running in the brain: chat with it from claude.ai/code or the Claude app |
-| `brain garden --plan` | the tidying's work list: inbox, recent saves, lint, notes to split, projects to archive, old notes to reread |
+| `brain garden --plan` | the tidying's work list: inbox, recent saves, lint, notes to split, projects to archive, old notes to reread, notes to translate into your `language` (a few per run) |
 | `brain garden --done` | record a tidying (the `brain-garden` skill's last step) |
 | `brain feedback <text>` | queue what got in the way of the brain itself; `--list`, `--send` (issues on this repository with `gh`, once you agree) |
 
@@ -82,7 +82,7 @@ on your machine.
 Skills shipped: `brain-setup` (interview, projects, CLIs), `brain-capture` (file something in the right note),
 `brain-connect` (reach a tool through its CLI, or a small one when it has none), `brain-projects` (hand work on a repo to an agent
 or a session started there, bring decisions back), `brain-skill` (turn a workflow into your own skill), `brain-garden` (file the inbox, review recent saves, merge,
-split, link, archive projects unchanged for 6 months, reread the oldest notes and drop what is no longer true,
+split, link, translate notes not in your `language`, archive projects unchanged for 6 months, reread the oldest notes and drop what is no longer true,
 commit). Tidying runs by itself: when a session starts and the inbox holds 10 items, a week passed with saves, or a
 month passed, the agent runs `brain-garden` in the background. It reads only what `brain garden --plan` names, and
 nothing starts when the plan is empty.
@@ -121,7 +121,7 @@ The daemon also runs, per machine (`schedule` in `~/.config/brain/config.json`, 
 |-----|---------|------|
 | `sync` | every 15 min | `brain backup --pull`: what other machines pushed comes in, what changed here goes out |
 | `learn` | `"02:30"` | `brain learn`: the day's agent sessions, only your own messages and the agent's words around them (never tool output), sent to `learnModel` (`"haiku"`) through `claude -p`, at most `learnBudget` characters a run (`400000`, about 100k tokens); facts already in your notes, or holding a possible secret, are dropped |
-| `garden` | `"03:00"`, when due | `claude -p` runs `brain-garden` unattended (model: `gardenModel`, `"sonnet"`; `"default"` for your account's); its report reaches your next session |
+| `garden` | `"03:00"`, when due or notes wait to be translated | `claude -p` runs `brain-garden` unattended (model: `gardenModel`, `"sonnet"`; `"default"` for your account's); its report reaches your next session |
 
 The tidying files learned facts like any capture; one marked uncertain, or that contradicts the note it names,
 becomes a question in its report, never a decision. Only one machine tidies a night (a lock in `.brain/state.json`, pushed first). `brain daemon autostart on` starts the

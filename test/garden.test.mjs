@@ -65,6 +65,27 @@ test('plan: a project README holding dated decisions is to split into subject no
   assert.match(formatPlan(home, plan), /Project READMEs holding decisions: .+ \(1\):\n {2}projects\/acme\/README\.md/)
 })
 
+test('plan: notes in another language than the brain\'s, a few per run, untouched longest first', () => {
+  const home = brain()
+  const en = `${note}\nThe deploy runs from the CI only, and it is the owner who reviews it. This is for the API in \`le code\`.\n`
+  const fr = `${note}\nLe déploiement est fait par la CI pour les tests et la prod, avec une revue dans la journée.\n`
+  for (let i = 0; i < 4; i++) commit(home, `notes/en${i}.md`, en, daysAgo(10 + i))
+  commit(home, 'notes/fr.md', fr, daysAgo(30))
+  commit(home, 'notes/short.md', `${note}\nThe API.\n`, daysAgo(30))
+  commit(home, 'notes/mixed.md', `${note}\n${en}\n${fr}\n`, daysAgo(30))
+  commit(home, 'notes/inbox/x.md', en, daysAgo(30))
+  markGardened(home, loadNotes(home), daysAgo(1))
+  assert.deepEqual(gardenPlan(home, loadNotes(home), NOW).translate, [], 'no language set: nothing to translate')
+
+  mkdirSync(join(home, '.brain'), { recursive: true })
+  writeFileSync(join(home, '.brain', 'config.json'), JSON.stringify({ language: 'French' }))
+  const plan = gardenPlan(home, loadNotes(home), NOW)
+  assert.deepEqual(plan.translate.map((t) => t.rel), ['notes/en3.md', 'notes/en2.md', 'notes/en1.md'])
+  assert.deepEqual(plan.translate[0], { rel: 'notes/en3.md', from: 'English', to: 'French' })
+  assert.ok(planHasWork(plan))
+  assert.match(formatPlan(home, plan), /Not in French: translate into it, .+ \(3\):\n {2}notes\/en3\.md \(English\)/)
+})
+
 test('plan: nothing to do in a tidy brain, and the agent is told so', () => {
   const home = brain()
   commit(home, 'notes/a.md', note, daysAgo(3))

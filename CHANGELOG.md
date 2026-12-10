@@ -3,6 +3,18 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.24.0
+
+- `brain learn` keeps only facts useful to later sessions on other tasks: corrections and their why, decisions with a
+  lasting effect, preferences and habits, your tools, accounts and infrastructure, what a project is (its stack, its
+  rules). The model and the review tag each fact with its scope (owner, setup, project, feature, task), and the
+  details of one part of a project or of one task (a pin, a material, an address, how one module works) are dropped;
+  `--dry-run` lists them as `task`.
+- Notes in another language than the brain's (`"language"` in `.brain/config.json`) are translated by the tidying, a
+  few per run (the ones untouched longest first), keeping links, frontmatter keys, code and commands as they are:
+  `brain garden --plan` lists them, the `brain-garden` skill translates them, and the nightly tidying runs while some
+  wait. Nothing happens when `language` is not set.
+
 ## 0.23.0
 
 - `brain learn`: the brain learns about you from your agent sessions, not only when an agent remembers to save. It reads

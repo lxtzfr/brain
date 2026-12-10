@@ -3,6 +3,14 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.22.0
+
+- `brain search`, the prompt hint and the viewer's search are more tolerant: accent- and case-insensitive as before,
+  plus light stemming for French and English (plurals, verb and noun endings: "rangé", "rangement", "ranger" meet;
+  so do "notes"/"note" and "tidying"/"tidy"), and prefix matching only for longer words.
+- The rules agents follow (the `brain` block of AGENTS.md and the user-level `brain` skill) say: when `brain search`
+  finds nothing fitting, read `_index.md` at once and pick by meaning, instead of retrying with other word sets.
+
 ## 0.21.0
 
 - A project note may name several repos: `repos:` in its frontmatter, a list of clone URLs (`repo:` still works).

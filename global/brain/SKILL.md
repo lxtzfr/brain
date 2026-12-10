@@ -12,8 +12,8 @@ this skill.
 ## Look something up
 
 - `brain search <words>`: note paths (relative to `brain home`), titles, summaries. Read only the notes that match;
-  never load whole folders. It matches words, not meaning: search in the owner's language (the notes'), and with
-  synonyms when nothing fits.
+  never load whole folders. It matches words, not meaning: search in the owner's language (the notes'). Nothing
+  fitting: read `<brain home>/_index.md` (every note, one line each) right away and pick by meaning, no retries.
 - This repo's own note: `brain search <repo or project name>`, then `projects/<slug>/README.md` (decisions, where
   things live, how the owner works on it).
 - Live data (issues, deploys, accounts) is not in notes: the brain's `sources.md` says which CLI reads it. A tool

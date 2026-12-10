@@ -8,6 +8,7 @@ import { buildIndex } from '../lib/index.mjs'
 import { lint } from '../lib/lint.mjs'
 import { loadNotes } from '../lib/notes.mjs'
 import { search } from '../lib/search.mjs'
+import { stem } from '../lib/text.mjs'
 
 function brainWith(files) {
   const home = mkdtempSync(join(tmpdir(), 'brain-test-'))
@@ -38,6 +39,27 @@ test('search: title and summary outrank body mentions; accents and plurals match
   const hits = search(loadNotes(home), 'deploiement du site cloudflare')
   assert.deepEqual(hits.map((h) => h.rel), ['projects/site/README.md', 'notes/misc.md'])
   assert.equal(search(loadNotes(home), 'le la de').length, 0)
+})
+
+test('search: stems fold French and English inflections, without noise', () => {
+  assert.equal(stem('rangement'), stem('ranger'))
+  assert.equal(stem('rangement'), stem('range'))
+  assert.equal(stem('notes'), stem('note'))
+  assert.equal(stem('tidying'), stem('tidy'))
+  assert.equal(stem('running'), stem('run'))
+  const home = brainWith({
+    'notes/rangement.md': '---\nsummary: Le rangement des notes dans le brain\n---\n# Rangement\n',
+    'notes/tidy.md': '---\nsummary: Tidying the vault\n---\n# Tidy\n',
+    'notes/cuisine.md': '---\nsummary: Recettes de cuisine\n---\n# Cuisine\n',
+    'notes/note.md': '---\nsummary: Une note sur la notion de temps\n---\n# Temps\n',
+  })
+  const rels = (q) => search(loadNotes(home), q).map((h) => h.rel)
+  assert.deepEqual(rels('comment ranger'), ['notes/rangement.md'])
+  assert.deepEqual(rels('rangé'), ['notes/rangement.md'])
+  assert.deepEqual(rels('tidy'), ['notes/tidy.md'])
+  assert.deepEqual(rels('tidying the vaults'), ['notes/tidy.md'])
+  // Unrelated questions find nothing.
+  for (const q of ['weather forecast tomorrow', 'qui est mon médecin', 'installation windows']) assert.deepEqual(rels(q), [])
 })
 
 test('notes: root steering files are not notes; README title falls back to its folder', () => {

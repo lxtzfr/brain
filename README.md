@@ -47,7 +47,7 @@ on your machine.
 | `brain update --check` | whether a newer version is published |
 | `brain sync [--force]` | update the managed files from the installed CLI |
 | `… --commit` | with `update` or `sync`: commit the managed files that changed in the brain, and only them |
-| `brain search <words>` | notes ranked by path, title, tags, summary, body (`--json`, `--limit n`) |
+| `brain search <words>` | notes ranked by path, title, tags, summary, body; accent-, case- and inflection-tolerant, French and English (`--json`, `--limit n`) |
 | `brain home` | the brain's path, from any folder |
 | `brain capture <text>` | append to today's inbox, saved and pushed at once, filed later by an agent |
 | `brain index` | regenerate `_index.md` |

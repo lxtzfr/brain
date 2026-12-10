@@ -3,6 +3,12 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.20.1
+
+- Remote Control's log (`~/.cache/brain/logs/remote-control.log`) no longer grows without bound: its screen redraws are
+  written once (ANSI codes stripped, a changed line kept) and the file moves to `remote-control.old.log` past 1 MB while
+  the daemon runs. Nothing to change in a brain; the old log can be deleted.
+
 ## 0.20.0
 
 - `brain daemon dev`: for brain's own developers, a dev instance of a clone's code runs beside the machine's daemon

@@ -146,7 +146,7 @@ the Claude app and chat with your brain on your subscription, no API key. Off by
 (`"remoteControl": { "enabled": true, "name": "brain", "spawn": "worktree" }` in `~/.config/brain/config.json`).
 
 The daemon restarts it when it exits (5 s, doubling up to 10 min) and stops it with itself. `brain daemon status`
-and the home page show its state, PID and claude.ai/code link; its output goes to `~/.cache/brain/logs/remote-control.log`.
+and the home page show its state, PID and claude.ai/code link; its output goes to `~/.cache/brain/logs/remote-control.log` (screen redraws logged once, ANSI stripped, capped at 1 MB, one `.old.log` kept).
 A failure retrying cannot fix stops it and says the fix: `claude` not installed or logged out, Remote Control disabled
 for the account, or "Workspace not trusted": run `claude` once in the brain's folder and accept the trust dialog
 (on Windows the folder's key in `~/.claude.json` needs an upper-case drive letter, `C:/...`), then

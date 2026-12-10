@@ -194,3 +194,14 @@ test('daemon API: GET /api/remote is its state; POST turns it on / off in the ma
     server.close()
   }
 })
+
+test('supervisor: the log keeps one copy of a redrawn screen, without ANSI', () => {
+  const { remote, claude } = supervisor()
+  remote.apply()
+  const screen = '\x1b[2J\x1b[HCapacity: 0/32\r\n\x1b[2mspace to show QR code\x1b[0m\r\n'
+  for (let i = 0; i < 20; i++) claude.last().stdout.emit('data', Buffer.from(screen))
+  const text = readFileSync(remoteLog(), 'utf-8')
+  assert.equal(text.split('Capacity: 0/32').length - 1, 1)
+  assert.ok(!text.includes('\x1b'))
+  remote.stop()
+})

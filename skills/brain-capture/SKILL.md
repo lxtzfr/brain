@@ -26,5 +26,8 @@ description: Save something into the brain - a fact, idea, decision, todo, prefe
 7. `brain lint`; `brain index` when a note was added, moved or removed.
 8. Confirm in one line: what was saved, and where.
 
-When the owner states something durable in passing (a preference, a decision, a new project) without asking to save
-it, save it right away, no need to ask, and say so in one line at the end of the reply (what, where). Never a secret.
+When the owner states something durable in passing (a preference, a decision, a correction of how you work, a new
+project) without asking to save it, save it right away, no need to ask, and say so in one line at the end of the reply
+(what, where). A `[brain] this message looks like...` line flags such a message from its words alone: you judge. Save
+how the owner wants things done beyond this task (with the why they gave); not a detail of the task at hand, nor a
+rule they just had written into a repo's own rules. Never a secret.

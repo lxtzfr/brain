@@ -23,8 +23,9 @@ this skill.
 
 ## Save something
 
-- A durable fact, decision or idea (about this project, the owner, a person): `brain capture "<project>: <what>,
-  because <why>"`, in the owner's language. It lands in the brain's inbox, is saved and pushed at once, and the next tidying files it. Do it
+- A durable fact, decision or idea (about this project, the owner, a person), or a correction or preference about how
+  they want agents to work (a `[brain] this message looks like...` line flags one: save it if it lasts beyond the task
+  and no rule of this repo records it): `brain capture "<project>: <what>, because <why>"`, in the owner's language. It lands in the brain's inbox, is saved and pushed at once, and the next tidying files it. Do it
   without asking, then say so in one line.
 - A change to a note itself (a decision rewritten, a project's status): edit the note under `brain home` following
   the brain's AGENTS.md, then `brain lint` and `brain backup`.

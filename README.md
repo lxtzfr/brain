@@ -10,6 +10,9 @@ teach an agent (Claude Code, Codex, Gemini CLI, Cursor...) to search it, fill it
   key dug out of your vault; a task that took a detour leaves the direct way behind for the next session.
 - **Light sessions**: nothing is loaded up front but a short `AGENTS.md`. A hook adds the paths of the notes matching
   each prompt; skills load only when a request matches them.
+- **Learns as you talk**: when a message of yours looks like a correction, a rule or a preference ("non, pas comme
+  ça", "jamais sans me demander", "from now on..."), a hook tells the agent to save it if it lasts beyond the task:
+  local word cues, no model call, in every project's Claude Code sessions (`brain hooks`), not only the brain's.
 - **Tidies itself**: agents save what you tell them without asking, and a background agent files, merges and
   prunes it when it is due.
 - **No secrets**: `brain lint` and a pre-commit hook refuse tokens, keys and passwords; notes name the vault item.
@@ -50,7 +53,8 @@ on your machine.
 | `brain search <words>` | notes ranked by path, title, tags, summary, body; accent-, case- and inflection-tolerant, French and English (`--json`, `--limit n`) |
 | `brain home` | the brain's path, from any folder |
 | `brain capture <text>` | append to today's inbox, saved and pushed at once, filed later by an agent |
-| `brain learn [--since 7d] [--dry-run]` | facts about you that help any later session (your corrections to agents, lasting decisions, preferences, your tools and accounts, what a project is; never the details of one task) from this machine's Claude Code sessions, new or grown since the last run (the first: since the daemon started learning, `--since` reads further back), found by a small model into `notes/inbox/<date>-learned.md`, in your notes' language (`language` in `.brain/config.json`, else the one most notes are in); `--dry-run` only prints them |
+| `brain hooks [install|uninstall]` | the user-level Claude Code hook (`~/.claude/settings.json`, merged with your own hooks): in every project, when your message looks like a correction, rule or preference, a one-line hint to save it in the brain; silent otherwise, and in the brain itself (its own hooks do it there). On by default, kept by `brain update`; `uninstall` keeps it off on this machine |
+| `brain learn [--since 7d] [--dry-run]` | by hand (learning is live, see `brain hooks`), to catch up on past sessions: facts about you that help any later session (your corrections to agents, lasting decisions, preferences, your tools and accounts, what a project is; never the details of one task) from this machine's Claude Code sessions, new or grown since the last run (the first: the last week, `--since` reads further back), found by a small model (`haiku`) into `notes/inbox/<date>-learned.md`, in your notes' language (`language` in `.brain/config.json`, else the one most notes are in); `--dry-run` only prints them |
 | `brain index` | regenerate `_index.md` |
 | `brain lint` | possible secrets, missing frontmatter, broken links, duplicate titles |
 | `brain status` | inbox items, lint problems, last tidying, unsaved files, commits to push or pull |
@@ -76,7 +80,7 @@ on your machine.
 ├─ projects/<slug>/   README.md per project (what, status, where things live), one note per subject
 ├─ people/  notes/    everything else; notes/inbox/ for raw captures
 ├─ _index.md          generated
-└─ .claude/           skills (brain-* are managed) and hooks (prompt hints, session chores, autosave)
+└─ .claude/           skills (brain-* are managed) and hooks (prompt hints, learning hint, session chores, autosave)
 ```
 
 Skills shipped: `brain-setup` (interview, projects, CLIs), `brain-capture` (file something in the right note),
@@ -120,10 +124,9 @@ The daemon also runs, per machine (`schedule` in `~/.config/brain/config.json`, 
 | Job | Default | What |
 |-----|---------|------|
 | `sync` | every 15 min | `brain backup --pull`: what other machines pushed comes in, what changed here goes out |
-| `learn` | `"02:30"` | `brain learn`: the day's agent sessions, only your own messages and the agent's words around them (never tool output), sent to `learnModel` (`"haiku"`) through `claude -p`, at most `learnBudget` characters a run (`400000`, about 100k tokens); facts already in your notes, or holding a possible secret, are dropped |
 | `garden` | `"03:00"`, when due or notes wait to be translated | `claude -p` runs `brain-garden` unattended (model: `gardenModel`, `"sonnet"`; `"default"` for your account's); its report reaches your next session |
 
-The tidying files learned facts like any capture; one marked uncertain, or that contradicts the note it names,
+The tidying files captures and learned facts (`brain learn`) alike; one marked uncertain, or that contradicts the note it names,
 becomes a question in its report, never a decision. Only one machine tidies a night (a lock in `.brain/state.json`, pushed first). `brain daemon autostart on` starts the
 daemon at login (Startup folder on Windows, LaunchAgent on macOS, systemd user service on Linux; `status` says when
 that item is outdated, `autostart on` rewrites it); `brain update`, `brain sync`, `brain web` and every `brain daemon`

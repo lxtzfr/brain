@@ -19,6 +19,9 @@ keeps in sync. Public repo: generic, for anyone.
   edited here (its header says where it comes from). `lib/daemon.mjs` gives it brain's config; `lib/cli.mjs` passes
   `runDaemonCommand` only brain's own parts (`run`, `remote`, the status's jobs), `lib/tray.mjs` only brain's tray state
   and items.
+- `lib/signal.mjs` (an owner's message that looks like a correction, rule or preference: words only) -> `live.mjs`
+  (the learning hint, in every project through the user-level hook `machine.mjs` installs): on every prompt, so
+  `bin/brain.mjs` loads only it, never the whole CLI. Tuned on real sessions: precision first.
 - `lib/garden.mjs`: the tidying's plan (what `brain-garden` reads, so it never explores: the tokens it costs);
   `status.mjs` says when it is due. `feedback.mjs`: the queue of product feedback, sent as issues here.
 - `lib/proc.mjs`: every process the CLI starts (a test checks it), hidden: on Windows the console-less daemon would

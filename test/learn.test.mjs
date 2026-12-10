@@ -5,16 +5,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { cited, closest, extractPrompt, learn, mergePrompt, notesLanguage, pack, parseFacts, parseSince, pending } from '../lib/learn.mjs'
-import { readLearnState, startLearning } from '../lib/learn-state.mjs'
+import { readLearnState } from '../lib/learn-state.mjs'
 import { loadNotes } from '../lib/notes.mjs'
 import { isOwnerMessage, listSessions, readExchanges } from '../lib/transcripts.mjs'
 
 process.env.BRAIN_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'brain-learn-config-'))
 process.env.CLAUDE_CONFIG_DIR = mkdtempSync(join(tmpdir(), 'brain-learn-claude-'))
-// A machine where learning started a day ago, before the sessions the tests write.
-function freshCache({ started = true } = {}) {
+// A machine that never learned: its first run reads the last week, so the sessions the tests write.
+function freshCache() {
   process.env.BRAIN_CACHE_DIR = mkdtempSync(join(tmpdir(), 'brain-learn-cache-'))
-  if (started) startLearning(Date.now() - 86_400_000)
 }
 
 const NOW = new Date()
@@ -204,7 +203,7 @@ test('pack: calls of at most a chunk, the budget across them, a session cut keep
   assert.equal(Object.values(calls[1].tags)[0], b)
 })
 
-test('pending: new and grown sessions, newest first, never before learning started; --since rereads', () => {
+test('pending: new and grown sessions, newest first; a first run reads the last week; --since rereads', () => {
   const now = Date.now()
   const day = 86_400_000
   const sessions = [
@@ -212,7 +211,7 @@ test('pending: new and grown sessions, newest first, never before learning start
     { file: 'seen', size: 10, mtime: now - day },
     { file: 'grown', size: 20, mtime: now - 2 * day },
   ]
-  assert.deepEqual(pending(sessions, { files: {} }, { now }), [], 'no backlog: a machine that never learned starts now')
+  assert.deepEqual(pending(sessions, { files: {} }, { now }).map((s) => s.file), ['seen', 'grown'], 'a first run: the last week, no backlog')
   const started = { startedAt: new Date(now - 3 * day).toISOString(), files: {} }
   assert.deepEqual(pending(sessions, started, { now }).map((s) => s.file), ['seen', 'grown'])
   const state = { ...started, ranAt: 'x', files: { seen: { size: 10, last: now - day }, grown: { size: 10, last: now - 4 * day } } }
@@ -220,23 +219,20 @@ test('pending: new and grown sessions, newest first, never before learning start
   assert.deepEqual(pending(sessions, state, { now, since: now - 40 * day }).map((s) => s.file), ['seen', 'grown', 'old'])
 })
 
-test('learn starts when first run: earlier sessions wait for --since; the start is kept across runs', async () => {
-  freshCache({ started: false })
+test('learn by hand: a first run reads the last week; a dry run records nothing; the next run only what is new', async () => {
+  freshCache()
   const { home } = brain()
   const file = writeSession('66666666-ffff', SESSION)
   const sessions = () => listSessions(['claude']).filter((s) => s.file === file)
   const facts = [{ kind: 'correction', fact: 'Never push without asking the owner first.', confidence: 'high' }]
-  const first = await learn(home, { model: fakeModel(facts), sessions: sessions(), dryRun: true })
-  assert.equal(first.calls, 0)
-  assert.equal(readLearnState().startedAt, undefined, 'a dry run records nothing')
+  const dry = await learn(home, { model: fakeModel(facts), sessions: sessions(), dryRun: true })
+  assert.equal(dry.calls, 2)
+  assert.equal(readLearnState().ranAt, undefined, 'a dry run records nothing')
   const run = await learn(home, { model: fakeModel(facts), sessions: sessions() })
-  assert.equal(run.calls, 0)
-  const { startedAt } = readLearnState()
-  assert.ok(startedAt)
-  const since = await learn(home, { model: fakeModel(facts), sessions: sessions(), since: Date.now() - 86_400_000, dryRun: true })
-  assert.equal(since.calls, 2)
-  await learn(home, { model: fakeModel(facts), sessions: sessions() })
-  assert.equal(readLearnState().startedAt, startedAt)
+  assert.equal(run.calls, 2)
+  assert.ok(readLearnState().ranAt)
+  const again = await learn(home, { model: fakeModel(facts), sessions: sessions() })
+  assert.equal(again.calls, 0)
 })
 
 test("learned facts are written in the notes' language: config, else a vote per note, else the owner's messages", () => {

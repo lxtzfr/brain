@@ -65,7 +65,7 @@ test('a dropped agent whose hooks file held only brain\'s hooks loses the file',
 test('global skill: ~/.agents/skills too when the brain uses Codex or Gemini CLI', () => {
   const home = brainUsing(['claude', 'codex'])
   const agentsSkill = join(process.env.BRAIN_USER_HOME, '.agents/skills/brain/SKILL.md')
-  assert.equal(installMachineFiles(home).length, 2)
+  assert.equal(installMachineFiles(home).filter((line) => line.includes('SKILL.md')).length, 2)
   assert.ok(existsSync(agentsSkill))
   writeFileSync(join(home, '.brain', 'config.json'), JSON.stringify({ agents: ['claude'] }))
   assert.deepEqual(installMachineFiles(home), [`removed ${agentsSkill}`])

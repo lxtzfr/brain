@@ -3,6 +3,21 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.25.0
+
+- The brain learns during the conversation, no longer at night: when your message looks like a correction, a rule or
+  a preference (French and English cues: "non, ...", "pas comme ça", "jamais", "arrête de", "je préfère", "from now
+  on", "never push"...; no model call, a few microseconds), the prompt hook adds one line telling the agent to save it
+  in the brain right away if it lasts beyond the task (`brain-capture`: the right note, dated, with the why). Most
+  messages, requests, get nothing.
+- In every project, not only the brain: `brain sync` / `brain update` add a user-level Claude Code hook to
+  `~/.claude/settings.json` (merged with your own hooks, run in exec form: about the cost of starting Node). Outside
+  the brain it only gives that hint (saved with `brain capture` through the user-level `brain` skill); the brain's
+  chores (pull, tidying, autosave) stay in the brain. `brain hooks uninstall` removes it and keeps it off on this
+  machine, `brain hooks install` puts it back.
+- The daemon's nightly `learn` job is gone (`learn`, `learnModel`, `learnBudget` in `schedule` are ignored).
+  `brain learn` stays, by hand, to catch up on past sessions: its first run on a machine reads the last week.
+
 ## 0.24.0
 
 - `brain learn` keeps only facts useful to later sessions on other tasks: corrections and their why, decisions with a

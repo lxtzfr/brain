@@ -3,6 +3,14 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.25.1
+
+- The brain's own Claude Code hooks (`.claude/settings.json`: prompt notes, session chores, autosave) are as light as
+  the user-level one: one entry (`bin/brain.mjs hook ...`) that loads only what each hook needs, run as
+  `node <CLI> hook ...` (no shell nor `brain` shim). The prompt hook takes about half the time (~200 ms down to
+  ~100 ms here). No behaviour change; `brain sync` rewrites the brain's `.claude/settings.json` (git-ignored, per
+  machine). Codex and Gemini CLI hooks keep their `brain hook ...` command lines.
+
 ## 0.25.0
 
 - The brain learns during the conversation, no longer at night: when your message looks like a correction, a rule or

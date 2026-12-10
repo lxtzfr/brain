@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { backup, gitState } from '../lib/backup.mjs'
 import { writeManifest } from '../lib/home.mjs'
-import { sessionHint, stopHook } from '../lib/hook.mjs'
+import { sessionHint } from '../lib/hook-session.mjs'
+import { stopHook } from '../lib/hook-stop.mjs'
 import { pkg } from '../lib/package.mjs'
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()

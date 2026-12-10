@@ -80,7 +80,8 @@ on your machine.
 ├─ projects/<slug>/   README.md per project (what, status, where things live), one note per subject
 ├─ people/  notes/    everything else; notes/inbox/ for raw captures
 ├─ _index.md          generated
-└─ .claude/           skills (brain-* are managed) and hooks (prompt hints, learning hint, session chores, autosave)
+└─ .claude/           skills (brain-* are managed) and hooks (prompt hints, learning hint, session chores, autosave; Claude Code's run
+                       as `node <CLI> hook ...`: no shell, each loads only what it needs)
 ```
 
 Skills shipped: `brain-setup` (interview, projects, CLIs), `brain-capture` (file something in the right note),

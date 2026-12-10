@@ -8,9 +8,11 @@ import { capture } from '../lib/capture.mjs'
 import { writeManifest } from '../lib/home.mjs'
 import { loadNotes } from '../lib/notes.mjs'
 import { pkg } from '../lib/package.mjs'
-import { promptHints, sessionHint } from '../lib/hook.mjs'
+import { promptHints } from '../lib/hook-prompt.mjs'
+import { sessionHint } from '../lib/hook-session.mjs'
 import { markGardened } from '../lib/garden.mjs'
 import { status } from '../lib/status.mjs'
+import { CLI_PATH } from '../lib/hooks.mjs'
 import { HOOKS, SKILLS_DIR, sync } from '../lib/sync.mjs'
 
 function freshBrain() {
@@ -34,7 +36,7 @@ test('sync: installs skills, blocks, CLAUDE.md import, hook, sources.md; idempot
   assert.match(readFileSync(join(home, 'CLAUDE.md'), 'utf-8'), /^@AGENTS\.md$/m)
   assert.ok(existsSync(join(home, 'sources.md')))
   const settings = JSON.parse(readFileSync(join(home, '.claude/settings.json'), 'utf-8'))
-  for (const [event, command] of Object.entries(HOOKS)) assert.equal(settings.hooks[event][0].hooks[0].command, command)
+  for (const [event, command] of Object.entries(HOOKS)) assert.deepEqual(settings.hooks[event][0].hooks[0], { type: 'command', command: 'node', args: [CLI_PATH, ...command] })
   const again = sync(home)
   assert.deepEqual([again.written, again.kept, again.removed], [[], [], []])
 })

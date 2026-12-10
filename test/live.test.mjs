@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { promptHints } from '../lib/hook.mjs'
+import { promptHints } from '../lib/hook-prompt.mjs'
 import { hasHooks } from '../lib/hooks.mjs'
 import { userHooks, userSettingsFile } from '../lib/machine.mjs'
 import { writeManifest } from '../lib/home.mjs'
@@ -120,4 +120,27 @@ test('user-level hooks: an older shell-form hook of ours is replaced, not double
   const groups = JSON.parse(readFileSync(file, 'utf-8')).hooks.UserPromptSubmit
   assert.equal(groups.flatMap((g) => g.hooks).length, 1)
   assert.equal(groups[0].hooks[0].command, 'node')
+})
+
+test('brain hook prompt|session|stop: one entry for the brain\'s hooks, the notes hint', async () => {
+  const { execFileSync } = await import('node:child_process')
+  const cli = new URL('../bin/brain.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
+  mkdirSync(join(home, 'notes'), { recursive: true })
+  writeFileSync(join(home, 'notes', 'proxmox.md'), '---\nsummary: Homelab on Proxmox\n---\n# Proxmox\nproxmox homelab setup\n')
+  const hook = (name, input, ...flags) => execFileSync(process.execPath, [cli, 'hook', name, ...flags], { input: JSON.stringify(input), encoding: 'utf-8', env: { ...process.env, BRAIN_HOME: home } })
+  assert.match(hook('prompt', { prompt: 'proxmox homelab setup', cwd: home }), /notes\/proxmox\.md - Homelab on Proxmox/)
+})
+
+test('the prompt hook loads no git, daemon or CLI module (it runs on every prompt)', async () => {
+  const { readFileSync } = await import('node:fs')
+  const lib = new URL('../lib/', import.meta.url)
+  const seen = new Set()
+  const walk = (file) => {
+    if (seen.has(file)) return
+    seen.add(file)
+    for (const [, spec] of readFileSync(new URL(file, lib), 'utf-8').matchAll(/^import .* from '\.\/(.+?)'/gm)) walk(spec)
+  }
+  walk('hook-prompt.mjs')
+  walk('hook.mjs')
+  for (const heavy of ['cli.mjs', 'proc.mjs', 'backup.mjs', 'version.mjs', 'status.mjs', 'daemon.mjs']) assert.ok(!seen.has(heavy), heavy)
 })

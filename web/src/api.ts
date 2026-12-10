@@ -64,14 +64,26 @@ export interface Issue {
   level: 'error' | 'warn'
   message: string
 }
+export interface Repo {
+  /** null: named by the note, not cloned on this machine. */
+  path: string | null
+  origin: string | null
+  web: string | null
+  branch: string | null
+  active: string | null
+}
 export interface Project {
   slug: string
   note: string
   title: string
   status: string | null
   summary: string
-  repo: string | null
-  path: string | null
+  repos: Repo[]
+}
+export interface Projects {
+  projects: Project[]
+  /** The clones no project note claims. */
+  others: Repo[]
 }
 export interface Source {
   name: string
@@ -124,7 +136,7 @@ export const useNote = (rel: string) => useQuery(get<Note>(['note', rel], `/api/
 export const useSearch = (q: string) => useQuery({ ...get<Hit[]>(['search', q], `/api/search?q=${encodeURIComponent(q)}&limit=30`, q.trim().length > 0), placeholderData: (prev) => prev })
 export const useGraph = () => useQuery(get<Graph>(['graph'], '/api/graph'))
 export const useLint = () => useQuery(get<Issue[]>(['lint'], '/api/lint'))
-export const useProjects = () => useQuery(get<Project[]>(['projects'], '/api/projects'))
+export const useProjects = () => useQuery(get<Projects>(['projects'], '/api/projects'))
 export const useSources = () => useQuery(get<Source[]>(['sources'], '/api/sources'))
 export const useTodos = () => useQuery(get<Todo[]>(['todos'], '/api/todos'))
 export const useInbox = () => useQuery(get<InboxNote[]>(['inbox'], '/api/inbox'))
@@ -187,9 +199,11 @@ export function useRunJob() {
   return useMutation({ mutationFn: (id: string) => call('/api/jobs/run', { id }), onError: fail })
 }
 
-export function useCheckSources() {
-  return useMutation({ mutationFn: () => call<SourceCheck[]>('/api/sources/check', {}), onError: fail })
-}
+/** Each tool's access, checked when the page opens: its CLIs run, so a note saved elsewhere does not rerun them. */
+export const useSourceAccess = () =>
+  useQuery({ queryKey: ['access'], queryFn: () => call<SourceCheck[]>('/api/sources/check', {}), staleTime: 5 * 60_000 })
+// Every query but the access checks: those run the tools' CLIs.
+const refetchable = { predicate: (q: { queryKey: readonly unknown[] }) => q.queryKey[0] !== 'access' }
 
 /**
  * Follows the daemon's event stream: a note changed on disk refetches what is shown, a job update lands in the
@@ -202,13 +216,13 @@ export function useEvents(): boolean {
     const source = new EventSource('/api/events')
     source.onopen = () => setLive(true)
     source.onerror = () => setLive(false)
-    source.addEventListener('changed', () => client.invalidateQueries())
+    source.addEventListener('changed', () => client.invalidateQueries(refetchable))
     source.addEventListener('remote', (e) => client.setQueryData(['remote'], JSON.parse((e as MessageEvent).data)))
     source.addEventListener('jobs', (e) => {
       const jobs = JSON.parse((e as MessageEvent).data) as Job[]
       client.setQueryData<Overview>(['overview'], (old) => (old ? { ...old, jobs } : old))
       // A job that just ended may have pulled, saved or tidied.
-      if (jobs.every((j) => j.state === 'idle')) client.invalidateQueries()
+      if (jobs.every((j) => j.state === 'idle')) client.invalidateQueries(refetchable)
     })
     return () => source.close()
   }, [client])

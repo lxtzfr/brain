@@ -10,11 +10,13 @@ rules. The brain session stays light and directs: the work happens in the repo.
 
 ## 1. Find it
 
-- `brain projects`: each project note and its clone on this machine (matched by the note's `repo:` URL).
+- `brain projects`: each project note and its clones on this machine (matched by the remotes in the note's
+  `repos:`).
 - Not cloned here: clone it into the code root the owner's notes give (`me/`), or the first of `brain projects
   --local`'s roots, then say where.
-- No note yet: `brain projects --local` lists every clone; create the note (the brain-setup template, with `repo:`)
-  before handing work over, so its decisions have a home.
+- No note yet: `brain projects --local` lists every clone (`-` for none); a clone of an existing project gets its
+  remote added to that note's `repos:`, else create the note (the brain-setup template) before handing work over, so
+  its decisions have a home.
 - Read the note: decisions, how the owner works on it, where tasks and deploys live.
 
 ## 2. Hand it over

@@ -54,7 +54,7 @@ on your machine.
 | `brain lint` | possible secrets, missing frontmatter, broken links, duplicate titles |
 | `brain status` | inbox items, lint problems, last tidying, unsaved files, commits to push or pull |
 | `brain sources [--check]` | the tools in `sources.md`; `--check` runs their access checks |
-| `brain projects [--local]` | project notes and where each one's clone is on this machine |
+| `brain projects [--local]` | project notes and their clones on this machine (the remotes in a note's `repos:`); `--local`: every clone, with its note |
 | `brain backup [--pull] [--no-push]` | commit every change (secrets refused) and push; the Stop hook runs it after each reply; `--pull` first brings other machines' changes |
 | `brain web` | open the viewer (starts the daemon if needed) |
 | `brain daemon start|stop|restart|status|log` | the machine's daemon: viewer, scheduled jobs; `log`: its log file; `status` exits 3 when it is stopped |
@@ -110,8 +110,8 @@ tells it.
 `brain web` starts the daemon (one per machine, on `127.0.0.1:3201`, reachable from this machine only) and opens
 the viewer: a home page (a capture box, what needs attention, recent notes, the last tidying report, scheduled jobs,
 the brain's history), every note rendered with its links, backlinks and neighbourhood (an inbox note's captures can be deleted there), a notes tree, search
-(`Ctrl K` anywhere: notes, pages, actions), a graph of the `[[links]]`, projects with their local clones, the
-tools of `sources.md` with their access checks, and the todos: every `- [ ]` line of the notes (`due:YYYY-MM-DD`
+(`Ctrl K` anywhere: notes, pages, actions), a graph of the `[[links]]`, projects with their repos (path, forge, branch; the
+clones no note claims last, with a prompt to start one), the tools of `sources.md` with their access state at a glance, and the todos: every `- [ ]` line of the notes (`due:YYYY-MM-DD`
 sorts them: late, today, coming), to check off, delete or add (to `notes/todo.md`), each change committed. Light and dark. Pages update as notes change on disk.
 
 The daemon also runs, per machine (`schedule` in `~/.config/brain/config.json`, `0` or `false` turns a job off):

@@ -49,19 +49,21 @@ Short rounds of 3-4 questions, in the owner's language; skip what the notes alre
   status: active
   tags: [<stack>, <domain>]
   updated: YYYY-MM-DD
-  repo: <clone URL, as `git remote get-url origin` gives it>
+  repos:
+    - <each of its repos' clone URL, as `git remote get-url origin` gives it>
   ---
   # <Name>
 
   <What and why, 2-3 lines.>
 
   ## Where
-  - Code: the repo above (`brain projects` finds its clone on each machine); worked on through brain-projects.
+  - Code: the repos above (`brain projects` finds their clones on each machine); worked on through brain-projects.
   - Tasks, deploys, monitoring: <tool + the sources.md entry that reads it>
 
   ## Subjects
   - [[<subject>]]: <one line> (one `projects/<slug>/<subject>.md` per subject, holding its dated decisions:
-    `- YYYY-MM-DD: <decision>, because <why> (rejected: <option>)`)
+    `- YYYY-MM-DD: <decision>, because <why> (rejected: <option>)`; its `type: subject`, `type: project` is the
+    README's only)
   ```
 
 - `sources.md`: written by the brain-connect steps above; `brain sources --check` passes.

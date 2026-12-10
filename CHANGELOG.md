@@ -3,6 +3,19 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.21.0
+
+- A project note may name several repos: `repos:` in its frontmatter, a list of clone URLs (`repo:` still works).
+  `brain projects` lists each project with all its clones; `--local` now maps each clone to its project's README
+  (it could pick a subject note of the project).
+- The viewer's Projects page shows a row per project with a card per repo (path to copy, forge link, current branch,
+  last activity), then the clones no note claims, each with a prompt to copy to start its note or file it under a
+  project. The Sources page shows compact cards, each tool's access checked on opening, its commands on click.
+- `brain lint` warns on a subject note typed `project` (only the project's README is) and on a `repos:` entry that is
+  not a git remote.
+- BREAKING: in each project README, list every remote of the project in `repos:` (`repo:` can stay for the first);
+  set `type: subject` on the notes under `projects/<slug>/` other than the README that say `type: project`.
+
 ## 0.20.1
 
 - Remote Control's log (`~/.cache/brain/logs/remote-control.log`) no longer grows without bound: its screen redraws are

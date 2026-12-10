@@ -14,8 +14,8 @@ description: Save something into the brain - a fact, idea, decision, todo, prefe
    reads it (`sources.md`).
 4. Find the note: `brain search <key words>`. One that covers the subject gets the update, in its own section, its
    wording tightened if needed: never a second note on the same subject. A project's new subject (a feature, a
-   choice of tool, a release process) gets its own `projects/<slug>/<subject>.md`, linked from the README; a note
-   past 80 lines is split by subject.
+   choice of tool, a release process) gets its own `projects/<slug>/<subject>.md` (`type: subject`), linked from the
+   README; a note past 80 lines is split by subject. A new repo of a project: its remote goes in the README's `repos:`.
 5. Write it:
    - a new note gets the frontmatter AGENTS.md lists, a `summary` that says what the note answers;
    - `updated:` set to today on every note touched;

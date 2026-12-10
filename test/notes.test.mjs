@@ -55,6 +55,17 @@ test('lint: broken links are errors, code is ignored, wiki links resolve to fold
   assert.deepEqual(issues, [{ rel: 'notes/a.md', level: 'error', message: 'line 2: broken link [[missing]]' }])
 })
 
+test('lint: type project only on a project README; repos are git remotes', () => {
+  const home = brainWith({
+    'projects/bot/README.md': '---\nsummary: s\ntype: project\nrepos:\n  - git@github.com:bot/web.git\n  - C:/Git/bot\n---\n# Bot\n',
+    'projects/bot/wiring.md': '---\nsummary: s\ntype: project\n---\n# Wiring\n',
+  })
+  assert.deepEqual(lint(home, loadNotes(home)).map((i) => [i.rel, i.message.split(' ')[0]]), [
+    ['projects/bot/README.md', '`C:/Git/bot`'],
+    ['projects/bot/wiring.md', '`type:'],
+  ])
+})
+
 test('index: grouped by top folder, with summaries', () => {
   const home = brainWith({ 'me/profile.md': '---\nsummary: Who I am\n---\n# Profile\n', 'sources.md': '# Sources\n' })
   const index = buildIndex(loadNotes(home))

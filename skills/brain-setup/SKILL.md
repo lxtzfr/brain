@@ -17,7 +17,8 @@ live and which tools reach them. Ask, never guess; write only what the owner con
 
 Short rounds of 3-4 questions, in the owner's language; skip what the notes already answer.
 
-1. Who: the name to use, role, what they do, timezone, the languages they speak and want notes in.
+1. Who: the name to use, role, what they do, timezone, the languages they speak and want notes in (that one also
+   in `.brain/config.json` as `"language": "French"`: what `brain learn` writes in).
 2. How to work with them: tone, level of detail, what to do without asking and what to ask first, pet peeves.
 3. What they work on: each project in one line, its status (active, paused, idea), where the code, tasks and
    deploys live.

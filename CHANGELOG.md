@@ -3,6 +3,23 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.23.0
+
+- `brain learn`: the brain learns about you from your agent sessions, not only when an agent remembers to save. It reads
+  this machine's Claude Code sessions new or grown since its last run (never before the daemon first started learning
+  on this machine: no backlog; `--since 7d` reads further back by hand), keeps only your
+  own messages and the agent's words around them (never tool calls or their output), and has a small model
+  (`claude -p --model haiku`, no tools, nothing saved) find durable facts: your corrections to agents and why,
+  decisions, preferences and habits, what blocked an agent. A last call merges rewordings and drops what your notes
+  already say. Facts are written in your notes' language (`"language"` in `.brain/config.json`, else the one most
+  notes are in). Each new fact goes to `notes/inbox/<date>-learned.md` with its source (and `check <note>` when it may
+  update or contradict that note: named only when it is close enough, a project's own notes for a fact naming it);
+  a fact holding a possible secret is dropped. `--dry-run` prints them only,
+  `--since 7d` rereads a period.
+- The daemon runs it every night at 02:30, before the tidying (`learn`, `learnModel`, `learnBudget` in `schedule`;
+  `"learn": 0` turns it off). The `brain-garden` skill files learned items like any capture and turns uncertain
+  (`learned?`) or contradicting ones into questions in its report.
+
 ## 0.22.0
 
 - `brain search`, the prompt hint and the viewer's search are more tolerant: accent- and case-insensitive as before,

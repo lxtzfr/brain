@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { brainDaemon } from '../lib/daemon.mjs'
+import { readLearnState } from '../lib/learn-state.mjs'
 import { writeManifest } from '../lib/home.mjs'
 import { sessionHint } from '../lib/hook.mjs'
 import { pkg } from '../lib/package.mjs'
@@ -40,14 +41,28 @@ test('nextRun: daily, the first time after the last run; a night missed asleep r
 })
 
 test('the jobs follow this machine\'s schedule; 0 / false turns one off', () => {
-  schedule({ sync: 0, garden: false })
+  schedule({ sync: 0, learn: 0, garden: false })
   const scheduler = createScheduler(brain(), { tick: 3_600_000 })
   assert.deepEqual(scheduler.list(), [])
   scheduler.stop()
 })
 
+test('by default the learning runs before the tidying, which files what it found; it starts when the daemon does', () => {
+  schedule({})
+  const before = Date.now()
+  const scheduler = createScheduler(brain(), { tick: 3_600_000 })
+  const [sync, learn, garden] = scheduler.list()
+  scheduler.stop()
+  assert.deepEqual([sync.id, learn.id, garden.id], ['sync', 'learn', 'garden'])
+  assert.ok(learn.nextRun < garden.nextRun)
+  const { startedAt } = readLearnState()
+  assert.ok(Date.parse(startedAt) >= before, 'no backlog: sessions before this moment are not read')
+  createScheduler(brain(), { tick: 3_600_000 }).stop()
+  assert.equal(readLearnState().startedAt, startedAt, 'a restart keeps the start')
+})
+
 test('sync job: runs at once, saves the brain, records how it went and its log', async () => {
-  schedule({ sync: 15, garden: false })
+  schedule({ sync: 15, learn: 0, garden: false })
   const home = brain()
   writeFileSync(join(home, 'note.md'), '# A note\n')
   const changes = []
@@ -64,7 +79,7 @@ test('sync job: runs at once, saves the brain, records how it went and its log',
 })
 
 test('a dev daemon runs no job on time (they push the brain), only when asked', async () => {
-  schedule({ sync: 1 })
+  schedule({ sync: 1, learn: 0, garden: false })
   const home = brain({ autoPush: false })
   const cache = process.env.BRAIN_CACHE_DIR
   process.env.BRAIN_CACHE_DIR = mkdtempSync(join(tmpdir(), 'brain-cache-dev-'))
@@ -84,7 +99,7 @@ test('a dev daemon runs no job on time (they push the brain), only when asked', 
 })
 
 test('garden job: skipped when no agent of the brain runs unattended', async () => {
-  schedule({ sync: 0, garden: '03:00' })
+  schedule({ sync: 0, learn: 0, garden: '03:00' })
   const scheduler = createScheduler(brain({ agents: [] }), { tick: 3_600_000 })
   assert.ok(scheduler.run('garden'))
   assert.equal(scheduler.run('garden'), false) // already queued

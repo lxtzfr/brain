@@ -15,7 +15,10 @@ link, the ones `brain search` finds for them); never browse folders or the whole
    uncommitted changes from another session stay alone; commit only your own paths.
 2. **Inbox**: file every item as the brain-capture skill says (the note it belongs to, updated rather than
    duplicated), then delete the filed lines and the inbox files left empty. An item too vague to file: keep it and
-   list it in the report.
+   list it in the report. `learned` items come from the owner's agent sessions (`brain learn`): file a clear one like
+   any capture (a correction or preference in `me/`, a decision in its project's subject); one marked `learned?`, or
+   one contradicting the note its `check` names, becomes a question in the report, never a decision; drop one that
+   is trivial or a one-off. Their source (agent/project, session, date) does not go into the note.
 3. **Saved since the last tidying**: agents save facts without asking, so remove what turned out trivial, temporary
    or wrong (a passing mood, a one-off detail), and fix what an agent misunderstood. `git log -p -1 -- <note>` shows
    what changed when the note alone does not say.

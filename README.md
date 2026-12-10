@@ -50,6 +50,7 @@ on your machine.
 | `brain search <words>` | notes ranked by path, title, tags, summary, body; accent-, case- and inflection-tolerant, French and English (`--json`, `--limit n`) |
 | `brain home` | the brain's path, from any folder |
 | `brain capture <text>` | append to today's inbox, saved and pushed at once, filed later by an agent |
+| `brain learn [--since 7d] [--dry-run]` | facts about you (your corrections to agents, decisions, preferences, what blocked them) from this machine's Claude Code sessions, new or grown since the last run (the first: since the daemon started learning, `--since` reads further back), found by a small model into `notes/inbox/<date>-learned.md`, in your notes' language (`language` in `.brain/config.json`, else the one most notes are in); `--dry-run` only prints them |
 | `brain index` | regenerate `_index.md` |
 | `brain lint` | possible secrets, missing frontmatter, broken links, duplicate titles |
 | `brain status` | inbox items, lint problems, last tidying, unsaved files, commits to push or pull |
@@ -119,9 +120,11 @@ The daemon also runs, per machine (`schedule` in `~/.config/brain/config.json`, 
 | Job | Default | What |
 |-----|---------|------|
 | `sync` | every 15 min | `brain backup --pull`: what other machines pushed comes in, what changed here goes out |
+| `learn` | `"02:30"` | `brain learn`: the day's agent sessions, only your own messages and the agent's words around them (never tool output), sent to `learnModel` (`"haiku"`) through `claude -p`, at most `learnBudget` characters a run (`400000`, about 100k tokens); facts already in your notes, or holding a possible secret, are dropped |
 | `garden` | `"03:00"`, when due | `claude -p` runs `brain-garden` unattended (model: `gardenModel`, `"sonnet"`; `"default"` for your account's); its report reaches your next session |
 
-Only one machine tidies a night (a lock in `.brain/state.json`, pushed first). `brain daemon autostart on` starts the
+The tidying files learned facts like any capture; one marked uncertain, or that contradicts the note it names,
+becomes a question in its report, never a decision. Only one machine tidies a night (a lock in `.brain/state.json`, pushed first). `brain daemon autostart on` starts the
 daemon at login (Startup folder on Windows, LaunchAgent on macOS, systemd user service on Linux; `status` says when
 that item is outdated, `autostart on` rewrites it); `brain update`, `brain sync`, `brain web` and every `brain daemon`
 command restart it when it runs older code (another version or build) or serves another brain. Its port:

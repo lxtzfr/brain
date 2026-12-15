@@ -3,6 +3,11 @@
 What each version brings to a brain. `brain update` prints the sections between the brain's version and the new one,
 for the agent running it: a `BREAKING:` line says what to change in the brain, and the agent does it.
 
+## 0.25.2
+
+- The viewer and the tray icon say Brain (the tray menu: Open Brain); commands, folders and logs keep `brain`.
+  Nothing to change in the brain.
+
 ## 0.25.1
 
 - The brain's own Claude Code hooks (`.claude/settings.json`: prompt notes, session chores, autosave) are as light as

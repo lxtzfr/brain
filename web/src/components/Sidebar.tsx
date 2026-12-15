@@ -31,7 +31,7 @@ export function Sidebar({ live, onNavigate }: { live: boolean; onNavigate: () =>
             <IconBrain size={16} stroke={1.8} />
           </div>
           <Text fw={650} size="sm">
-            brain
+            Brain
           </Text>
         </Group>
         <ThemeToggle />

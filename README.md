@@ -1,4 +1,4 @@
-# brain
+# Brain
 
 Your memory, in a folder any LLM can read: Markdown notes about you, your projects, people and ideas, plus skills that
 teach an agent (Claude Code, Codex, Gemini CLI, Cursor...) to search it, fill it and keep it tidy.

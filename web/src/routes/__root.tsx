@@ -18,7 +18,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false,
 
 export const Route = createRootRoute({
   head: () => ({
-    meta: [{ charSet: 'utf-8' }, { name: 'viewport', content: 'width=device-width, initial-scale=1' }, { title: 'brain' }],
+    meta: [{ charSet: 'utf-8' }, { name: 'viewport', content: 'width=device-width, initial-scale=1' }, { title: 'Brain' }],
     links: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
   }),
   shellComponent: RootDocument,
@@ -33,7 +33,7 @@ function Layout() {
       <AppShell.Header hiddenFrom="sm" withBorder>
         <Group h="100%" px="md" gap="sm">
           <Burger opened={opened} onClick={toggle} size="sm" />
-          <Text fw={650}>brain</Text>
+          <Text fw={650}>Brain</Text>
         </Group>
       </AppShell.Header>
       <AppShell.Navbar withBorder={false}>
